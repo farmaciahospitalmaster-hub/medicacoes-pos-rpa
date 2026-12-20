@@ -153,6 +153,13 @@
   .w-item .w-ts{border-color:var(--primaria);color:var(--primaria)}
   .w-box{background:#f2f6f9;border-radius:12px;padding:12px;margin-bottom:12px}
   .w-box h4{margin:0 0 8px;font-size:14px}
+  .w-passos{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink)}
+  .w-full{width:100%;border:0;border-radius:10px;padding:12px;font-weight:700}
+  .w-ok{display:flex;align-items:center;gap:8px;background:#e8f6ee;color:#11633a;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;margin-bottom:12px}
+  .w-ok span{flex:1}
+  .w-link{background:none;border:0;color:var(--primaria);text-decoration:underline;font-size:12.5px;padding:0}
+  .w-tit{margin:0 0 8px;font-size:14px}
+  .w-item .w-ad{border-color:var(--verde);color:var(--verde)}
   .w-ajuda{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0 0 12px}
   .w-ajuda summary{cursor:pointer;color:var(--primaria);font-weight:700;font-size:13px}
   .w-ajuda ol{margin:6px 0 0;padding-left:18px}
@@ -328,29 +335,37 @@
   <div class="m-acoes"><button class="b-sec" data-fechar>Fechar</button><button class="b-pri" id="verAnexar">Anexar outra foto</button></div>
 </div></div>
 
-<!-- Modal: avisos no WhatsApp -->
+<!-- Modal: avisos no Telegram -->
 <div class="fundo" id="mWhats"><div class="modal">
-  <h3>Avisos no WhatsApp</h3>
-  <div class="sub">Quem está aqui recebe uma mensagem sempre que uma prescrição for anexada. A mensagem não leva o nome da paciente.</div>
-  <div class="w-lista" id="wLista"></div>
-  <div class="w-box">
-    <h4>Adicionar número</h4>
-    <div class="campo"><label for="wNome">Nome</label><input id="wNome" maxlength="40" autocomplete="off" placeholder="Ex.: Camyllo"></div>
-    <div class="duas">
-      <div class="campo"><label for="wFone">WhatsApp (DDD + número)</label><input id="wFone" inputmode="tel" maxlength="20" autocomplete="off" placeholder="62 99999-8888"></div>
-      <div class="campo"><label for="wChave">APIKEY</label><input id="wChave" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="1234567"></div>
-    </div>
-    <details class="w-ajuda"><summary>Como conseguir a APIKEY?</summary>
-      <ol>
-        <li>Entre em <b>callmebot.com</b> (seção WhatsApp) e salve nos contatos do celular o número do bot que aparece lá.</li>
-        <li>No WhatsApp desse celular, mande para o bot: <b>I allow callmebot to send me messages</b></li>
-        <li>Em alguns minutos o bot responde com a <b>APIKEY</b> (um número). Copie e cole aqui.</li>
-      </ol>
-      Cada celular que vai receber precisa fazer isso uma vez.
-    </details>
-    <div class="m-erro" id="wErro"></div>
-    <button class="b-pri" id="wAdd" style="width:100%;border:0;border-radius:10px;padding:12px;font-weight:700">Adicionar</button>
+  <h3>Avisos no Telegram</h3>
+  <div class="sub">Quem estiver na lista recebe uma mensagem no Telegram sempre que uma prescrição for anexada, mesmo com o sistema fechado. A mensagem não leva o nome da paciente.</div>
+
+  <div class="w-box" id="tgConectar">
+    <h4>1. Conectar o bot</h4>
+    <ol class="w-passos">
+      <li>No Telegram, procure por <b>@BotFather</b> (com o selo azul) e toque em <b>Iniciar</b>.</li>
+      <li>Mande <b>/newbot</b>. Ele pede um nome (ex.: <i>FARMA ACOMP Avisos</i>) e depois um usuário terminado em <b>bot</b> (ex.: <i>farmaacomp_master_bot</i>).</li>
+      <li>Ele responde com um <b>token</b> (algo como <i>123456789:AAH…</i>). Copie e cole abaixo.</li>
+    </ol>
+    <div class="campo"><label for="tgToken">Token do bot</label><input id="tgToken" autocomplete="off" placeholder="123456789:AAH..."></div>
+    <button class="b-pri w-full" id="tgSalvarToken">Conectar bot</button>
   </div>
+
+  <div id="tgConectado" style="display:none">
+    <div class="w-ok"><span id="tgBotNome"></span><button class="w-link" id="tgTrocar">trocar bot</button></div>
+    <h4 class="w-tit">Quem recebe os avisos</h4>
+    <div class="w-lista" id="wLista"></div>
+    <div class="w-box">
+      <h4>2. Adicionar pessoa ou grupo</h4>
+      <ol class="w-passos">
+        <li><b>Pessoa:</b> no celular dela, abra <a id="tgLink" href="#" target="_blank" rel="noopener"></a> e toque em <b>Iniciar</b>.<br><b>Grupo:</b> adicione o bot ao grupo e mande <b>/start</b> no grupo.</li>
+        <li>Depois toque em <b>Procurar</b> e escolha quem adicionar.</li>
+      </ol>
+      <button class="b-pri w-full" id="tgProcurar">Procurar</button>
+      <div class="w-lista" id="tgAchados" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="m-erro" id="wErro"></div>
   <div class="m-acoes"><button class="b-sec" data-fechar>Fechar</button></div>
 </div></div>
 
@@ -596,7 +611,7 @@
     $('btnNovo').style.display = ehFarm() ? '' : 'none';
     $('modoBox').innerHTML = sessao
       ? '<span class="chip">' + (ehRpa() ? 'RPA' : 'Farmácia') + ' · ' + esc(sessao.nome) + '</span>' +
-        (ehFarm() ? '<button class="chip btn tel" id="btnWhats" title="Avisos no WhatsApp" aria-label="Avisos no WhatsApp"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Avisos</button>' : '') +
+        (ehFarm() ? '<button class="chip btn tel" id="btnWhats" title="Avisos no Telegram" aria-label="Avisos no Telegram"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>Avisos</button>' : '') +
         '<button class="chip btn" id="btnSair">Sair</button>'
       : '<span class="chip">Modo consulta</span><button class="chip btn" id="btnEntrar">Farmácia</button><button class="chip btn" id="btnRpa">RPA</button>';
     var bs = $('btnSair'); if (bs) bs.onclick = sair;
@@ -1191,45 +1206,70 @@
     });
   }
 
-  /* ---------------- Avisos no WhatsApp ---------------- */
-  var wDest = [];
+  /* ---------------- Avisos no Telegram ---------------- */
+  var avisos = { bot:null, destinos:[] };
   function abrirWhats(){
-    $('wErro').textContent = ''; $('wNome').value = ''; $('wFone').value = ''; $('wChave').value = '';
-    $('wLista').innerHTML = '<div class="carregando" style="padding:14px"><div class="spin"></div>Carregando…</div>';
+    $('wErro').textContent = ''; $('tgToken').value = ''; $('tgAchados').innerHTML = '';
+    $('tgConectar').style.display = 'none'; $('tgConectado').style.display = 'none';
+    $('wLista').innerHTML = '';
     abrir('mWhats');
-    api('apiWhatsListar', [sessao.pin], function(l){ wDest = l || []; renderWhats(); }, function(msg){ $('wLista').innerHTML = ''; $('wErro').textContent = msg; });
+    api('apiAvisosStatus', [sessao.pin], function(st){ avisos = st; renderAvisos(); }, function(msg){ $('wErro').textContent = msg; });
   }
-  function renderWhats(){
-    if (!wDest.length) { $('wLista').innerHTML = '<div class="vazio" style="padding:18px">Nenhum número cadastrado ainda.</div>'; return; }
-    $('wLista').innerHTML = wDest.map(function(d){
-      return '<div class="w-item"><div><b>' + esc(d.nome || 'Sem nome') + '</b><small>' + esc(d.fone) + ' · chave ' + esc(d.chave) + '</small></div>' +
+  function renderAvisos(forcarConectar){
+    var temBot = !!(avisos.bot && avisos.bot.usuario) && !forcarConectar;
+    $('tgConectar').style.display = temBot ? 'none' : '';
+    $('tgConectado').style.display = temBot ? '' : 'none';
+    if (!temBot) return;
+    $('tgBotNome').textContent = '✓ Bot conectado: @' + avisos.bot.usuario;
+    var link = 'https://t.me/' + avisos.bot.usuario;
+    $('tgLink').href = link; $('tgLink').textContent = 't.me/' + avisos.bot.usuario;
+    var l = avisos.destinos || [];
+    $('wLista').innerHTML = l.length ? l.map(function(d){
+      return '<div class="w-item"><div><b>' + esc(d.nome) + '</b><small>' + (d.tipo === 'grupo' ? 'Grupo' : 'Pessoa') + '</small></div>' +
         '<button class="w-ts" data-wteste="' + esc(d.id) + '">Testar</button>' +
-        '<button class="w-rm" data-wrm="' + esc(d.id) + '" aria-label="Remover">Remover</button></div>';
-    }).join('');
+        '<button class="w-rm" data-wrm="' + esc(d.id) + '">Remover</button></div>';
+    }).join('') : '<div class="vazio" style="padding:16px">Ninguém recebe os avisos ainda.</div>';
   }
+  $('tgSalvarToken').onclick = function(){
+    var t = $('tgToken').value.trim();
+    if (!t) { $('wErro').textContent = 'Cole o token que o @BotFather mandou.'; return; }
+    var b = this; b.disabled = true; b.textContent = 'Conectando…'; $('wErro').textContent = '';
+    api('apiAvisosToken', [sessao.pin, t], function(st){ b.disabled = false; b.textContent = 'Conectar bot'; avisos = st; renderAvisos(); toast('Bot conectado'); },
+      function(msg){ b.disabled = false; b.textContent = 'Conectar bot'; $('wErro').textContent = msg; });
+  };
+  $('tgTrocar').onclick = function(){ renderAvisos(true); };
+  $('tgProcurar').onclick = function(){
+    var b = this; b.disabled = true; b.textContent = 'Procurando…'; $('wErro').textContent = '';
+    api('apiAvisosProcurar', [sessao.pin], function(l){
+      b.disabled = false; b.textContent = 'Procurar';
+      $('tgAchados').innerHTML = (l && l.length) ? l.map(function(c, i){
+        return '<div class="w-item"><div><b>' + esc(c.nome) + '</b><small>' + (c.tipo === 'grupo' ? 'Grupo' : 'Pessoa') + '</small></div>' +
+          '<button class="w-ad" data-wadd="' + i + '">Adicionar</button></div>';
+      }).join('') : '<div class="w-ajuda" style="margin:0">Ninguém novo encontrado. Confira se a pessoa tocou em <b>Iniciar</b> no bot (ou mandou /start no grupo) e procure de novo.</div>';
+      achados = l || [];
+    }, function(msg){ b.disabled = false; b.textContent = 'Procurar'; $('wErro').textContent = msg; });
+  };
+  var achados = [];
+  $('tgAchados').onclick = function(e){
+    var i = e.target.getAttribute('data-wadd');
+    if (i === null) return;
+    var c = achados[+i]; e.target.disabled = true;
+    api('apiAvisosAdicionar', [sessao.pin, sessao.nome, c.chatId, c.nome, c.tipo], function(st){
+      avisos = st; renderAvisos(); e.target.closest('.w-item').remove(); toast(c.nome + ' adicionado(a) — toque em Testar');
+    }, function(msg){ e.target.disabled = false; toast(msg, true); });
+  };
   $('wLista').onclick = function(e){
     var t = e.target, rm = t.getAttribute('data-wrm'), ts = t.getAttribute('data-wteste');
     if (rm) {
-      var d = wDest.filter(function(x){ return x.id === rm; })[0];
-      confirmar('Remover este número?', '<b>' + esc(d ? (d.nome || d.fone) : '') + '</b> deixará de receber os avisos.', 'Remover', true, function(){
-        api('apiWhatsRemover', [sessao.pin, rm], function(l){ wDest = l || []; renderWhats(); toast('Número removido'); }, function(msg){ toast(msg, true); });
+      var d = (avisos.destinos || []).filter(function(x){ return x.id === rm; })[0];
+      confirmar('Remover dos avisos?', '<b>' + esc(d ? d.nome : '') + '</b> deixará de receber os avisos.', 'Remover', true, function(){
+        api('apiAvisosRemover', [sessao.pin, rm], function(st){ avisos = st; renderAvisos(); toast('Removido'); }, function(msg){ toast(msg, true); });
       });
     } else if (ts) {
       t.disabled = true; t.textContent = 'Enviando…';
-      api('apiWhatsTestar', [sessao.pin, ts], function(msg){ t.disabled = false; t.textContent = 'Testar'; toast(msg); },
+      api('apiAvisosTestar', [sessao.pin, ts], function(msg){ t.disabled = false; t.textContent = 'Testar'; toast(msg); },
         function(msg){ t.disabled = false; t.textContent = 'Testar'; toast(msg, true); });
     }
-  };
-  $('wAdd').onclick = function(){
-    var nome = $('wNome').value.trim(), fone = $('wFone').value.trim(), chave = $('wChave').value.trim();
-    if (!fone) { $('wErro').textContent = 'Informe o número do WhatsApp.'; return; }
-    if (!chave) { $('wErro').textContent = 'Informe a APIKEY recebida do CallMeBot.'; return; }
-    var b = this; b.disabled = true; $('wErro').textContent = '';
-    api('apiWhatsAdicionar', [sessao.pin, sessao.nome, nome, fone, chave], function(l){
-      b.disabled = false; wDest = l || []; renderWhats();
-      $('wNome').value = ''; $('wFone').value = ''; $('wChave').value = '';
-      toast('Número adicionado — toque em Testar para conferir');
-    }, function(msg){ b.disabled = false; $('wErro').textContent = msg; });
   };
 
   /* ---------------- Ver prescrição ---------------- */
@@ -1442,8 +1482,7 @@
         novo({ id:'d6', paciente:'', medico:'Henrique Tavares', cirurgia:'Rino', horario:'15:30', status:'0' })
       ];
       var fotos = {};
-      var whats = [{ id:'W1', nome:'Camyllo', fone:'+5562999998888', chave:'1234567' }];
-      function pub(d){ return { id:d.id, nome:d.nome, fone:d.fone, chave:'•••' + String(d.chave).slice(-3) }; }
+      var av = { bot:null, destinos:[] };
       function chk(p){ if (String(p) !== PIN) throw new Error('PIN inválido.'); }
       function get(id){ for (var i = 0; i < db.length; i++) if (db[i].id === id) return db[i]; throw new Error('Registro não encontrado.'); }
       return {
@@ -1457,13 +1496,13 @@
           var lido = { paciente: r.paciente || 'Maria Aparecida Souza', medico: r.medico === 'Ricardo Menezes' ? 'Ricardo Menezes Faria' : 'Juliana Castro Lima', procedimento: 'Lipoaspiração + abdominoplastia' };
           if (r.medico && lido.medico.toLowerCase().indexOf(r.medico.split(' ')[0].toLowerCase()) === -1) r.medicoAgenda = r.medico;
           r.paciente = lido.paciente; r.medico = lido.medico; r.procedimento = lido.procedimento; return { reg:r, lido:lido }; },
-        apiWhatsListar: function(p){ chk(p); return whats.map(pub); },
-        apiWhatsAdicionar: function(p, op, nome, fone, chave){ chk(p); var dig = String(fone).replace(/\D/g, ''); if (dig.length === 10 || dig.length === 11) dig = '55' + dig;
-          if (!/^55\d{10,11}$/.test(dig)) throw new Error('Telefone inválido. Use DDD + número, ex.: 62 99999-8888.');
-          if (!/^[A-Za-z0-9]{4,20}$/.test(String(chave))) throw new Error('APIKEY inválida.');
-          whats.push({ id:'W' + new Date().getTime(), nome:nome, fone:'+' + dig, chave:String(chave) }); return whats.map(pub); },
-        apiWhatsRemover: function(p, id){ chk(p); whats = whats.filter(function(d){ return d.id !== id; }); return whats.map(pub); },
-        apiWhatsTestar: function(p, id){ chk(p); return 'Prévia: nada é enviado de verdade.'; },
+        apiAvisosStatus: function(p){ chk(p); return JSON.parse(JSON.stringify(av)); },
+        apiAvisosToken: function(p, t){ chk(p); if (!/^\d{5,}:[A-Za-z0-9_-]{30,}$/.test(t)) throw new Error('Token inválido. Copie o token inteiro que o @BotFather mandou.'); av.bot = { nome:'FARMA ACOMP Avisos', usuario:'farmaacomp_teste_bot' }; return JSON.parse(JSON.stringify(av)); },
+        apiAvisosProcurar: function(p){ chk(p); var ja = av.destinos.map(function(d){ return d.chatId; });
+          return [{ chatId:'111', nome:'Camyllo Calaça', tipo:'pessoa' }, { chatId:'-222', nome:'Farmácia Central - equipe', tipo:'grupo' }].filter(function(c){ return ja.indexOf(c.chatId) === -1; }); },
+        apiAvisosAdicionar: function(p, op, chatId, nome, tipo){ chk(p); av.destinos.push({ id:'T' + chatId, chatId:chatId, nome:nome, tipo:tipo }); return JSON.parse(JSON.stringify(av)); },
+        apiAvisosRemover: function(p, id){ chk(p); av.destinos = av.destinos.filter(function(d){ return d.id !== id; }); return JSON.parse(JSON.stringify(av)); },
+        apiAvisosTestar: function(p, id){ chk(p); return 'Prévia: nada é enviado de verdade.'; },
         apiExcluirFoto: function(s, id, fid){ var r = get(id); var l = JSON.parse(r.prescricoes || '[]').filter(function(x){ return x.id !== fid; });
           r.prescricoes = l.length ? JSON.stringify(l) : ''; if (!l.length && r.status === '1') { r.status = '0'; r.prescricaoEm = ''; } return r; },
         apiGirarFoto: function(p, id, fid, g){ chk(p); var r = get(id); var l = JSON.parse(r.prescricoes || '[]'); for (var i = 0; i < l.length; i++) if (l[i].id === fid) l[i].rot = g; r.prescricoes = JSON.stringify(l); return r; },
