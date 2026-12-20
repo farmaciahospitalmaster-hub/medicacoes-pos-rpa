@@ -142,6 +142,20 @@
   .ver-item img{width:100%;border-radius:8px;display:block;cursor:zoom-in;background:#f2f4f7;min-height:60px}
   .ver-meta{font-size:12.5px;color:var(--muted);margin-top:6px}
   .ver-obs{font-size:13.5px;background:#fff8e1;border-radius:8px;padding:6px 9px;margin-top:6px;color:#5c4700}
+  .chip.tel{display:inline-flex;align-items:center;gap:6px}
+  .w-lista{display:grid;gap:8px;margin-bottom:14px}
+  .w-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .w-item div{flex:1;min-width:0}
+  .w-item b{display:block;font-size:14.5px}
+  .w-item small{color:var(--muted);font-size:12.5px}
+  .w-item button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;font-weight:700;font-size:13px}
+  .w-item .w-rm{border-color:var(--vermelho);color:var(--vermelho)}
+  .w-item .w-ts{border-color:var(--primaria);color:var(--primaria)}
+  .w-box{background:#f2f6f9;border-radius:12px;padding:12px;margin-bottom:12px}
+  .w-box h4{margin:0 0 8px;font-size:14px}
+  .w-ajuda{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0 0 12px}
+  .w-ajuda summary{cursor:pointer;color:var(--primaria);font-weight:700;font-size:13px}
+  .w-ajuda ol{margin:6px 0 0;padding-left:18px}
   .vazio{text-align:center;color:var(--muted);padding:50px 20px;background:var(--card);border-radius:14px}
   .vazio b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
 
@@ -312,6 +326,32 @@
   <div class="sub" id="verPac"></div>
   <div class="ver-lista" id="verLista"></div>
   <div class="m-acoes"><button class="b-sec" data-fechar>Fechar</button><button class="b-pri" id="verAnexar">Anexar outra foto</button></div>
+</div></div>
+
+<!-- Modal: avisos no WhatsApp -->
+<div class="fundo" id="mWhats"><div class="modal">
+  <h3>Avisos no WhatsApp</h3>
+  <div class="sub">Quem está aqui recebe uma mensagem sempre que uma prescrição for anexada. A mensagem não leva o nome da paciente.</div>
+  <div class="w-lista" id="wLista"></div>
+  <div class="w-box">
+    <h4>Adicionar número</h4>
+    <div class="campo"><label for="wNome">Nome</label><input id="wNome" maxlength="40" autocomplete="off" placeholder="Ex.: Camyllo"></div>
+    <div class="duas">
+      <div class="campo"><label for="wFone">WhatsApp (DDD + número)</label><input id="wFone" inputmode="tel" maxlength="20" autocomplete="off" placeholder="62 99999-8888"></div>
+      <div class="campo"><label for="wChave">APIKEY</label><input id="wChave" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="1234567"></div>
+    </div>
+    <details class="w-ajuda"><summary>Como conseguir a APIKEY?</summary>
+      <ol>
+        <li>Entre em <b>callmebot.com</b> (seção WhatsApp) e salve nos contatos do celular o número do bot que aparece lá.</li>
+        <li>No WhatsApp desse celular, mande para o bot: <b>I allow callmebot to send me messages</b></li>
+        <li>Em alguns minutos o bot responde com a <b>APIKEY</b> (um número). Copie e cole aqui.</li>
+      </ol>
+      Cada celular que vai receber precisa fazer isso uma vez.
+    </details>
+    <div class="m-erro" id="wErro"></div>
+    <button class="b-pri" id="wAdd" style="width:100%;border:0;border-radius:10px;padding:12px;font-weight:700">Adicionar</button>
+  </div>
+  <div class="m-acoes"><button class="b-sec" data-fechar>Fechar</button></div>
 </div></div>
 
 <!-- Modal: nova / editar cirurgia -->
@@ -555,11 +595,14 @@
     $('btnHoje').style.display = (estado.hoje && estado.data !== estado.hoje) ? '' : 'none';
     $('btnNovo').style.display = ehFarm() ? '' : 'none';
     $('modoBox').innerHTML = sessao
-      ? '<span class="chip">' + (ehRpa() ? 'RPA' : 'Farmácia') + ' · ' + esc(sessao.nome) + '</span><button class="chip btn" id="btnSair">Sair</button>'
+      ? '<span class="chip">' + (ehRpa() ? 'RPA' : 'Farmácia') + ' · ' + esc(sessao.nome) + '</span>' +
+        (ehFarm() ? '<button class="chip btn tel" id="btnWhats" title="Avisos no WhatsApp" aria-label="Avisos no WhatsApp"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Avisos</button>' : '') +
+        '<button class="chip btn" id="btnSair">Sair</button>'
       : '<span class="chip">Modo consulta</span><button class="chip btn" id="btnEntrar">Farmácia</button><button class="chip btn" id="btnRpa">RPA</button>';
     var bs = $('btnSair'); if (bs) bs.onclick = sair;
     var be = $('btnEntrar'); if (be) be.onclick = function(){ abrirLogin('FARM'); };
     var br = $('btnRpa'); if (br) br.onclick = function(){ abrirLogin('RPA'); };
+    var bw = $('btnWhats'); if (bw) bw.onclick = abrirWhats;
 
     // resumo
     var c = { todos:0, '0':0, '1':0, '2':0, '3':0 };
@@ -1148,6 +1191,47 @@
     });
   }
 
+  /* ---------------- Avisos no WhatsApp ---------------- */
+  var wDest = [];
+  function abrirWhats(){
+    $('wErro').textContent = ''; $('wNome').value = ''; $('wFone').value = ''; $('wChave').value = '';
+    $('wLista').innerHTML = '<div class="carregando" style="padding:14px"><div class="spin"></div>Carregando…</div>';
+    abrir('mWhats');
+    api('apiWhatsListar', [sessao.pin], function(l){ wDest = l || []; renderWhats(); }, function(msg){ $('wLista').innerHTML = ''; $('wErro').textContent = msg; });
+  }
+  function renderWhats(){
+    if (!wDest.length) { $('wLista').innerHTML = '<div class="vazio" style="padding:18px">Nenhum número cadastrado ainda.</div>'; return; }
+    $('wLista').innerHTML = wDest.map(function(d){
+      return '<div class="w-item"><div><b>' + esc(d.nome || 'Sem nome') + '</b><small>' + esc(d.fone) + ' · chave ' + esc(d.chave) + '</small></div>' +
+        '<button class="w-ts" data-wteste="' + esc(d.id) + '">Testar</button>' +
+        '<button class="w-rm" data-wrm="' + esc(d.id) + '" aria-label="Remover">Remover</button></div>';
+    }).join('');
+  }
+  $('wLista').onclick = function(e){
+    var t = e.target, rm = t.getAttribute('data-wrm'), ts = t.getAttribute('data-wteste');
+    if (rm) {
+      var d = wDest.filter(function(x){ return x.id === rm; })[0];
+      confirmar('Remover este número?', '<b>' + esc(d ? (d.nome || d.fone) : '') + '</b> deixará de receber os avisos.', 'Remover', true, function(){
+        api('apiWhatsRemover', [sessao.pin, rm], function(l){ wDest = l || []; renderWhats(); toast('Número removido'); }, function(msg){ toast(msg, true); });
+      });
+    } else if (ts) {
+      t.disabled = true; t.textContent = 'Enviando…';
+      api('apiWhatsTestar', [sessao.pin, ts], function(msg){ t.disabled = false; t.textContent = 'Testar'; toast(msg); },
+        function(msg){ t.disabled = false; t.textContent = 'Testar'; toast(msg, true); });
+    }
+  };
+  $('wAdd').onclick = function(){
+    var nome = $('wNome').value.trim(), fone = $('wFone').value.trim(), chave = $('wChave').value.trim();
+    if (!fone) { $('wErro').textContent = 'Informe o número do WhatsApp.'; return; }
+    if (!chave) { $('wErro').textContent = 'Informe a APIKEY recebida do CallMeBot.'; return; }
+    var b = this; b.disabled = true; $('wErro').textContent = '';
+    api('apiWhatsAdicionar', [sessao.pin, sessao.nome, nome, fone, chave], function(l){
+      b.disabled = false; wDest = l || []; renderWhats();
+      $('wNome').value = ''; $('wFone').value = ''; $('wChave').value = '';
+      toast('Número adicionado — toque em Testar para conferir');
+    }, function(msg){ b.disabled = false; $('wErro').textContent = msg; });
+  };
+
   /* ---------------- Ver prescrição ---------------- */
   var verId = null, fotoOriginal = {}, fotoRot = {}, giroTimer = {};
   function abrirVer(it){
@@ -1358,6 +1442,8 @@
         novo({ id:'d6', paciente:'', medico:'Henrique Tavares', cirurgia:'Rino', horario:'15:30', status:'0' })
       ];
       var fotos = {};
+      var whats = [{ id:'W1', nome:'Camyllo', fone:'+5562999998888', chave:'1234567' }];
+      function pub(d){ return { id:d.id, nome:d.nome, fone:d.fone, chave:'•••' + String(d.chave).slice(-3) }; }
       function chk(p){ if (String(p) !== PIN) throw new Error('PIN inválido.'); }
       function get(id){ for (var i = 0; i < db.length; i++) if (db[i].id === id) return db[i]; throw new Error('Registro não encontrado.'); }
       return {
@@ -1371,6 +1457,13 @@
           var lido = { paciente: r.paciente || 'Maria Aparecida Souza', medico: r.medico === 'Ricardo Menezes' ? 'Ricardo Menezes Faria' : 'Juliana Castro Lima', procedimento: 'Lipoaspiração + abdominoplastia' };
           if (r.medico && lido.medico.toLowerCase().indexOf(r.medico.split(' ')[0].toLowerCase()) === -1) r.medicoAgenda = r.medico;
           r.paciente = lido.paciente; r.medico = lido.medico; r.procedimento = lido.procedimento; return { reg:r, lido:lido }; },
+        apiWhatsListar: function(p){ chk(p); return whats.map(pub); },
+        apiWhatsAdicionar: function(p, op, nome, fone, chave){ chk(p); var dig = String(fone).replace(/\D/g, ''); if (dig.length === 10 || dig.length === 11) dig = '55' + dig;
+          if (!/^55\d{10,11}$/.test(dig)) throw new Error('Telefone inválido. Use DDD + número, ex.: 62 99999-8888.');
+          if (!/^[A-Za-z0-9]{4,20}$/.test(String(chave))) throw new Error('APIKEY inválida.');
+          whats.push({ id:'W' + new Date().getTime(), nome:nome, fone:'+' + dig, chave:String(chave) }); return whats.map(pub); },
+        apiWhatsRemover: function(p, id){ chk(p); whats = whats.filter(function(d){ return d.id !== id; }); return whats.map(pub); },
+        apiWhatsTestar: function(p, id){ chk(p); return 'Prévia: nada é enviado de verdade.'; },
         apiExcluirFoto: function(s, id, fid){ var r = get(id); var l = JSON.parse(r.prescricoes || '[]').filter(function(x){ return x.id !== fid; });
           r.prescricoes = l.length ? JSON.stringify(l) : ''; if (!l.length && r.status === '1') { r.status = '0'; r.prescricaoEm = ''; } return r; },
         apiGirarFoto: function(p, id, fid, g){ chk(p); var r = get(id); var l = JSON.parse(r.prescricoes || '[]'); for (var i = 0; i < l.length; i++) if (l[i].id === fid) l[i].rot = g; r.prescricoes = JSON.stringify(l); return r; },
