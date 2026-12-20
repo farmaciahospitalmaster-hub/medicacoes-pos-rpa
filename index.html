@@ -135,6 +135,7 @@
   .giro button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 0;font-size:17px;line-height:1;color:var(--primaria)}
   .ver-giro{display:flex;gap:8px;margin-top:8px;align-items:center}
   .ver-giro button{border:1.5px solid var(--primaria);background:#fff;color:var(--primaria);border-radius:8px;padding:8px 12px;font-weight:700;font-size:13.5px}
+  .ver-giro .lixo{margin-left:auto;border-color:var(--vermelho);color:var(--vermelho);display:flex;align-items:center;gap:5px}
   .ver-giro small{color:var(--muted);font-size:12px}
   .ver-lista{display:grid;gap:12px;margin-bottom:12px}
   .ver-item{border:1px solid var(--line);border-radius:12px;padding:10px}
@@ -1158,7 +1159,9 @@
       var fid = esc(l[i].id);
       fotoRot[l[i].id] = Number(l[i].rot) || 0;
       h += '<div class="ver-item"><img data-foto="' + fid + '" alt="Foto da prescrição">' +
-        (farm ? '<div class="ver-giro"><button data-vgira="' + fid + '" data-g="-90">⟲ Girar</button><button data-vgira="' + fid + '" data-g="90">⟳ Girar</button><small id="vg_' + fid + '"></small></div>' : '') +
+        '<div class="ver-giro">' +
+          (farm ? '<button data-vgira="' + fid + '" data-g="-90">⟲ Girar</button><button data-vgira="' + fid + '" data-g="90">⟳ Girar</button><small id="vg_' + fid + '"></small>' : '') +
+          '<button class="lixo" data-vexcluir="' + fid + '" aria-label="Excluir esta foto"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Excluir</button></div>' +
         '<div class="ver-meta">Enviada por ' + esc(l[i].por) + ' · ' + esc(fmtHora(l[i].em)) + '</div>' +
         (l[i].obs ? '<div class="ver-obs"><b>Obs.:</b> ' + esc(l[i].obs) + '</div>' : '') + '</div>';
     }
@@ -1185,6 +1188,20 @@
   }
   $('verLista').onclick = function(e){
     var t = e.target;
+    var exc = t.closest ? t.closest('[data-vexcluir]') : null;
+    if (exc) {
+      var fx = exc.getAttribute('data-vexcluir'), it0 = achar(verId), total = it0 ? listaPresc(it0).length : 0;
+      var aviso = (total === 1 && it0 && statusNum(it0) === 1)
+        ? '<br><br>É a única foto desta paciente: o status vai voltar para <b>Aguardando prescrição</b>.' : '';
+      confirmar('Excluir esta foto?', 'A foto vai para a lixeira do Google Drive (pode ser recuperada por 30 dias).' + aviso, 'Excluir', true, function(){
+        api('apiExcluirFoto', [sessao.pin, verId, fx], function(reg){
+          substituir(reg); render(); toast('Foto excluída');
+          var it = achar(verId);
+          if (it && listaPresc(it).length) abrirVer(it); else fechar('mVer');
+        }, function(msg){ toast(msg, true); });
+      });
+      return;
+    }
     var fid = t.getAttribute && t.getAttribute('data-vgira');
     if (fid) {
       if (!fotoOriginal[fid]) return;
@@ -1354,6 +1371,8 @@
           var lido = { paciente: r.paciente || 'Maria Aparecida Souza', medico: r.medico === 'Ricardo Menezes' ? 'Ricardo Menezes Faria' : 'Juliana Castro Lima', procedimento: 'Lipoaspiração + abdominoplastia' };
           if (r.medico && lido.medico.toLowerCase().indexOf(r.medico.split(' ')[0].toLowerCase()) === -1) r.medicoAgenda = r.medico;
           r.paciente = lido.paciente; r.medico = lido.medico; r.procedimento = lido.procedimento; return { reg:r, lido:lido }; },
+        apiExcluirFoto: function(s, id, fid){ var r = get(id); var l = JSON.parse(r.prescricoes || '[]').filter(function(x){ return x.id !== fid; });
+          r.prescricoes = l.length ? JSON.stringify(l) : ''; if (!l.length && r.status === '1') { r.status = '0'; r.prescricaoEm = ''; } return r; },
         apiGirarFoto: function(p, id, fid, g){ chk(p); var r = get(id); var l = JSON.parse(r.prescricoes || '[]'); for (var i = 0; i < l.length; i++) if (l[i].id === fid) l[i].rot = g; r.prescricoes = JSON.stringify(l); return r; },
         apiFoto: function(s, fid){ if (!fotos[fid]) throw new Error('Foto não encontrada.'); return fotos[fid]; },
         apiLerAgenda: function(p){ chk(p); return { dataPagina:'', medicos:['Ricardo Menezes','Ana Beatriz Prado','Henrique Tavares','Luana'], cirurgias:[
