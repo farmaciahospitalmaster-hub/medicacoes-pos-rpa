@@ -18,6 +18,8 @@
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;-webkit-text-size-adjust:100%}
   button{font:inherit;cursor:pointer}
   input,select,textarea{font:inherit}
+  input:not([type=password]):not([type=date]):not([type=time]):not([type=file]):not(.sem-caixa),textarea{text-transform:uppercase}
+  input::placeholder,textarea::placeholder{text-transform:none}
 
   /* ---------- Topo ---------- */
   .topo{background:var(--primaria);color:#fff;padding:12px 16px 14px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
@@ -58,10 +60,12 @@
   /* ---------- Cartões ---------- */
   .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
   .card{background:var(--card);border-radius:14px;padding:14px 14px 12px;box-shadow:0 1px 3px rgba(0,0,0,.07);border-left:6px solid var(--cinza);position:relative}
-  .card.s1{border-left-color:var(--amarelo)}
+  .card.s1{border-left-color:var(--amarelo);box-shadow:0 0 0 2px var(--amarelo),0 4px 14px rgba(240,180,0,.25)}
+  .card.s1.cancelado{box-shadow:none}
   .card.s2{border-left-color:var(--azul)}
   .card.s3{border-left-color:var(--verde)}
-  .card.cancelado{opacity:.55;border-left-color:#bbb}
+  .card.cancelado{background:rgba(255,214,222,.55);border-left-color:#d6213b;box-shadow:none}
+  .card.cancelado .tl,.card.cancelado .c-med,.card.cancelado .c-nome{opacity:.6}
   .c-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .c-nome{font-weight:700;font-size:16.5px;line-height:1.25;word-break:break-word}
   .c-info{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.4}
@@ -85,7 +89,7 @@
   .badge.s1{background:var(--amarelo);color:#4a3800}
   .badge.s2{background:var(--azul)}
   .badge.s3{background:var(--verde)}
-  .badge.canc{background:#999}
+  .badge.canc{background:#d6213b;color:#fff;letter-spacing:.04em}
 
   /* Linha do tempo horizontal */
   .tl{display:grid;grid-template-columns:1fr 1fr 1fr;margin:16px 0 6px;position:relative}
@@ -136,12 +140,15 @@
   .ver-giro{display:flex;gap:8px;margin-top:8px;align-items:center}
   .ver-giro button{border:1.5px solid var(--primaria);background:#fff;color:var(--primaria);border-radius:8px;padding:8px 12px;font-weight:700;font-size:13.5px}
   .ver-giro .lixo{margin-left:auto;border-color:var(--vermelho);color:var(--vermelho);display:flex;align-items:center;gap:5px}
+  .ver-giro{flex-wrap:wrap}
   .ver-giro small{color:var(--muted);font-size:12px}
   .ver-lista{display:grid;gap:12px;margin-bottom:12px}
   .ver-item{border:1px solid var(--line);border-radius:12px;padding:10px}
   .ver-item img{width:100%;border-radius:8px;display:block;cursor:zoom-in;background:#f2f4f7;min-height:60px}
   .ver-meta{font-size:12.5px;color:var(--muted);margin-top:6px}
   .ver-obs{font-size:13.5px;background:#fff8e1;border-radius:8px;padding:6px 9px;margin-top:6px;color:#5c4700}
+  .chip.psico{background:#f2b24a;color:#3a2600;border-color:#f2b24a;font-weight:800;margin-left:14px}
+  .chip.psico:hover{background:#f6c46b}
   .chip.tel{display:inline-flex;align-items:center;gap:6px}
   .w-lista{display:grid;gap:8px;margin-bottom:14px}
   .w-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -173,7 +180,30 @@
   .fundo{position:fixed;inset:0;background:rgba(15,25,35,.5);z-index:50;display:none;align-items:flex-end;justify-content:center}
   .fundo.aberto{display:flex}
   @media(min-width:600px){.fundo{align-items:center}}
-  .modal{background:#fff;width:100%;max-width:460px;border-radius:16px 16px 0 0;padding:20px 18px 22px;max-height:92vh;overflow:auto}
+  .modal{background:#fff;width:100%;max-width:460px;border-radius:16px 16px 0 0;padding:20px 18px 22px;max-height:92vh;overflow:auto;position:relative}
+  .m-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:17px;line-height:1;z-index:3}
+  .m-x:hover{background:#f2f4f7;color:var(--ink)}
+  .modal > h3{padding-right:40px}
+  .ver-modal{display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:94vh}
+  .ver-cab{display:flex;align-items:center;gap:10px;padding:14px 56px 10px 18px;position:relative;user-select:none}
+  .ver-cab h3{margin:0}
+  .ver-arraste{display:none;font-size:11.5px;color:var(--muted)}
+  @media(min-width:700px) and (pointer:fine){.ver-cab{cursor:move}.ver-arraste{display:inline}}
+  .ver-cab.arrastando{cursor:grabbing}
+  .ver-barra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px 10px;border-bottom:1px solid var(--line);background:#fff}
+  .ver-barra button{border:1.5px solid var(--primaria);background:#fff;color:var(--primaria);border-radius:8px;padding:8px 11px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:5px}
+  .ver-barra .lixo{border-color:var(--vermelho);color:var(--vermelho)}
+  .ver-barra small{color:var(--muted);font-size:12px}
+  .ver-nav{display:inline-flex;align-items:center;gap:6px;margin-right:6px}
+  .ver-nav b{font-size:13px}
+  .ver-nav button{padding:7px 10px}
+  .ver-corpo{flex:1;overflow:auto;padding:12px 14px;background:#f7f9fb;min-height:120px}
+  .ver-corpo img{width:100%;border-radius:8px;display:block;cursor:zoom-in;background:#eef1f4;min-height:60px}
+  .ver-rodape{border-top:1px solid var(--line);padding:10px 14px 14px;background:#fff}
+  .ver-info{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-bottom:10px}
+  .ver-info b{color:var(--muted);font-weight:700;font-size:12.5px}
+  .ver-botoes{display:flex;gap:8px}
+  .ver-botoes button{flex:1;border-radius:10px;padding:12px;font-weight:700;border:0}
   @media(min-width:600px){.modal{border-radius:16px}}
   .modal h3{margin:0 0 4px;font-size:18px}
   .modal .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
@@ -233,9 +263,59 @@
   .dica{font-size:12.5px;color:var(--muted);margin:-6px 0 10px;line-height:1.4}
   .b-recortar{background:none;border:1.5px solid var(--primaria);color:var(--primaria);border-radius:8px;padding:6px 10px;font-weight:600;font-size:13px;margin-top:8px}
   .ag-grupo{display:inline-block;font-size:11px;font-weight:700;color:var(--primaria);background:#eaf3f9;border-radius:6px;padding:1px 6px;margin-left:6px}
-  .zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:90;display:none;align-items:center;justify-content:center;padding:10px}
+  .zoom{position:fixed;inset:0;background:#111;z-index:90;display:none;flex-direction:column}
   .zoom.aberto{display:flex}
-  .zoom img{max-width:100%;max-height:100%}
+  .zbar{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#1d2733;color:#fff;flex-wrap:wrap}
+  .zbar button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:15px;min-width:46px}
+  .zbar .zfechar{margin-left:auto;background:#fff;color:#1d2733}
+  .zbar small{opacity:.7;font-size:12.5px}
+  .zarea{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  .zarea.arrastando{cursor:grabbing}
+  .zarea img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;max-height:none;-webkit-user-drag:none;image-rendering:auto}
+  .tela-psico{position:fixed;inset:0;z-index:45;background:var(--bg);overflow:auto;display:none}
+  .tela-psico.aberta{display:block}
+  .ps-topo{background:#7a4a06;background:linear-gradient(90deg,#6b4000,#9a5d0a);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .ps-topo h2{margin:0;font-size:26px;font-weight:900;letter-spacing:.04em;flex:1;min-width:200px;line-height:1.1}
+  .ps-topo h2 small{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;opacity:.85}
+  .ps-topo button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+  .ps-chip{background:#f2b24a;color:#3a2600;border-radius:999px;padding:6px 12px;font-weight:800;font-size:12.5px}
+  .ps-wrap{max-width:1100px;margin:0 auto;padding:16px 12px 60px}
+  .ps-card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.07);margin-bottom:14px}
+  .ps-card h3{margin:0 0 4px;font-size:18px}
+  .ps-card .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+  .ps-login{max-width:440px;margin:30px auto}
+  .ps-setores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .ps-setores button{border:2px solid #cfd6de;background:#fff;border-radius:12px;padding:14px 8px;font-weight:800;font-size:14px;color:var(--ink)}
+  .ps-setores button.sel{border-color:#9a5d0a;background:#fff4e0;color:#6b4000}
+  .ps-ano{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .ps-ano button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:800;font-size:16px}
+  .ps-ano b{font-size:18px;min-width:60px;text-align:center}
+  .ps-meses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  @media(max-width:700px){.ps-meses{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .ps-meses button{position:relative;border:2px solid #f0cf96;background:#fffaf0;border-radius:12px;padding:16px 6px;font-weight:800;font-size:14px;color:#6b4000}
+  .ps-meses button:hover{background:#fff1d6}
+  .ps-meses button.atual{border-color:#9a5d0a}
+  .ps-meses i{position:absolute;top:-8px;right:-6px;background:#9a5d0a;color:#fff;font-style:normal;font-size:11.5px;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+  .ps-busca{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+  .ps-busca .campo{margin:0;min-width:120px}
+  .ps-busca select{width:100%;border:1.5px solid #cfd6de;border-radius:10px;padding:11px 10px;font-size:16px;background:#fff}
+  .ps-busca .b-pri{border:0;border-radius:10px;padding:12px 22px;font-weight:800}
+  .ps-res{margin-top:14px}
+  .ps-res h4{margin:0 0 10px;font-size:15px}
+  .ps-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .ps-nota{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;position:relative;cursor:pointer;display:flex;flex-direction:column}
+  .ps-nota:hover{box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .ps-mini{height:170px;background:#f2f4f7;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .ps-mini img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .ps-rod{padding:7px 9px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);line-height:1.35}
+  .ps-rod b{color:var(--ink);font-size:12.5px}
+  .ps-rm{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(214,33,59,.92);color:#fff;font-size:15px}
+  .ps-up-lista{display:grid;gap:6px;margin-bottom:12px}
+  .ps-up-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+  .ps-up-item img,.ps-up-item .pdfi{width:48px;height:48px;object-fit:cover;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:#f2f4f7}
+  .ps-up-item span{flex:1;font-size:13px;word-break:break-all}
+  .ps-up-item button{border:0;background:none;color:var(--vermelho);font-size:20px}
+  .presc-botoes.tres{grid-template-columns:1fr 1fr 1fr}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(160px);opacity:0;visibility:hidden;background:#1d2733;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;z-index:80;transition:transform .25s;max-width:92vw;text-align:center}
   .toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
   .toast.erro{background:var(--vermelho)}
@@ -252,6 +332,9 @@
     .modo{grid-column:1 / -1;justify-content:flex-start}
     .marca h1{font-size:25px}
     .marca-sub span{font-size:10.5px;letter-spacing:.03em}
+    .ps-topo h2{font-size:20px}
+    .ps-topo h2 small{font-size:11px}
+    .chip.psico{margin-left:0}
     .logo img{height:46px;margin:0}
     .datanav .dlabel{min-width:120px;font-size:14px}
     .busca{flex-basis:100%;order:5}
@@ -261,7 +344,7 @@
 </head>
 <body>
 
-<div id="demoAviso" class="demo" style="display:none">Prévia com dados de exemplo — nada é gravado e a leitura da agenda é simulada. PIN da farmácia: 1234 · senha RPA de teste: teste</div>
+<div id="demoAviso" class="demo" style="display:none">Prévia com dados de exemplo — nada é gravado e a leitura da agenda é simulada. PIN da farmácia: 1234 · senha RPA de teste: teste · senha Posto de teste: posto · psicotrópicos: farm-teste / cc-teste</div>
 
 <header class="topo">
   <div class="topo-l1">
@@ -300,16 +383,18 @@
 
 <!-- Modal: entrar modo farmácia -->
 <div class="fundo" id="mLogin"><div class="modal">
+  <button class="m-x" data-fechar aria-label="Fechar">✕</button>
   <h3 id="lgTitulo">Entrar como Farmácia</h3>
   <div class="sub" id="lgSub">Libera os botões de atualização neste aparelho. Os postos podem ficar só no modo consulta.</div>
-  <div class="campo"><label for="lgNome">Seu nome</label><input id="lgNome" maxlength="40" placeholder="Ex.: Camyllo" autocomplete="off"></div>
+  <div class="campo" id="lgNomeCampo"><label for="lgNome">Seu nome</label><input id="lgNome" maxlength="40" placeholder="Ex.: Camyllo" autocomplete="off"></div>
   <div class="campo"><label for="lgPin" id="lgPinLbl">PIN da farmácia</label><input id="lgPin" type="password" maxlength="20" autocomplete="off"></div>
   <div class="m-erro" id="lgErro"></div>
   <div class="m-acoes"><button class="b-sec" data-fechar>Cancelar</button><button class="b-pri" id="lgOk">Entrar</button></div>
 </div></div>
 
 <!-- Modal: anexar prescrição -->
-<div class="fundo" id="mPresc"><div class="modal">
+<div class="fundo fixo" id="mPresc"><div class="modal">
+  <button class="m-x" data-fechar aria-label="Fechar">✕</button>
   <h3>Anexar prescrição</h3>
   <div class="sub" id="prPac"></div>
   <div class="ja-anexo" id="prJa" style="display:none"></div>
@@ -328,15 +413,26 @@
 </div></div>
 
 <!-- Modal: ver prescrição -->
-<div class="fundo" id="mVer"><div class="modal largo">
-  <h3>Prescrição</h3>
-  <div class="sub" id="verPac"></div>
-  <div class="ver-lista" id="verLista"></div>
-  <div class="m-acoes"><button class="b-sec" data-fechar>Fechar</button><button class="b-pri" id="verAnexar">Anexar outra foto</button></div>
+<div class="fundo" id="mVer"><div class="modal largo ver-modal" id="verJanela">
+  <div class="ver-cab" id="verCab"><h3>Prescrição</h3><span class="ver-arraste">arraste para mover</span><button class="m-x" data-fechar aria-label="Fechar">✕</button></div>
+  <div class="ver-barra" id="verBarra">
+    <span class="ver-nav" id="verNav"><button id="verAnt" aria-label="Foto anterior">◀</button><b id="verPos"></b><button id="verProx" aria-label="Próxima foto">▶</button></span>
+    <button id="verZoom">🔍 Ampliar</button>
+    <button id="verGEsq" class="so-farm">⟲ Girar</button><button id="verGDir" class="so-farm">⟳ Girar</button>
+    <button id="verBaixar" class="so-farm">⬇ Baixar</button>
+    <button id="verExcluir" class="lixo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Excluir</button>
+    <small id="verStatus"></small>
+  </div>
+  <div class="ver-corpo" id="verLista"></div>
+  <div class="ver-rodape">
+    <div class="ver-info" id="verPac"></div>
+    <div class="ver-botoes"><button class="b-sec" data-fechar>Fechar</button><button class="b-pri" id="verAnexar">Anexar outra foto</button></div>
+  </div>
 </div></div>
 
 <!-- Modal: avisos no Telegram -->
-<div class="fundo" id="mWhats"><div class="modal">
+<div class="fundo fixo" id="mWhats"><div class="modal">
+  <button class="m-x" data-fechar aria-label="Fechar">✕</button>
   <h3>Avisos no Telegram</h3>
   <div class="sub">Quem estiver na lista recebe uma mensagem no Telegram sempre que uma prescrição for anexada, mesmo com o sistema fechado. A mensagem não leva o nome da paciente.</div>
 
@@ -347,7 +443,7 @@
       <li>Mande <b>/newbot</b>. Ele pede um nome (ex.: <i>FARMA ACOMP Avisos</i>) e depois um usuário terminado em <b>bot</b> (ex.: <i>farmaacomp_master_bot</i>).</li>
       <li>Ele responde com um <b>token</b> (algo como <i>123456789:AAH…</i>). Copie e cole abaixo.</li>
     </ol>
-    <div class="campo"><label for="tgToken">Token do bot</label><input id="tgToken" autocomplete="off" placeholder="123456789:AAH..."></div>
+    <div class="campo"><label for="tgToken">Token do bot</label><input id="tgToken" class="sem-caixa" autocomplete="off" placeholder="123456789:AAH..."></div>
     <button class="b-pri w-full" id="tgSalvarToken">Conectar bot</button>
   </div>
 
@@ -370,7 +466,8 @@
 </div></div>
 
 <!-- Modal: nova / editar cirurgia -->
-<div class="fundo" id="mCir"><div class="modal">
+<div class="fundo fixo" id="mCir"><div class="modal">
+  <button class="m-x" data-fechar aria-label="Fechar">✕</button>
   <h3 id="cirTitulo">Nova cirurgia</h3>
   <div class="sub">A paciente entra como <b>aguardando prescrição</b>.</div>
   <div id="fotoArea">
@@ -397,7 +494,7 @@
 </div></div>
 
 <!-- Modal: recortar a foto -->
-<div class="fundo" id="mCorte"><div class="modal corte">
+<div class="fundo fixo" id="mCorte"><div class="modal corte">
   <h3>Recorte a área da agenda</h3>
   <div class="sub">Deixe dentro do quadro só as colunas <b>Cirurgião</b> e <b>Cirurgia</b>, com as linhas do dia.</div>
   <div class="corte-area"><img id="corteImg" alt="Foto da agenda para recortar"></div>
@@ -420,7 +517,8 @@
 </div></div>
 
 <!-- Modal: leitura da agenda -->
-<div class="fundo" id="mAgenda"><div class="modal largo">
+<div class="fundo fixo" id="mAgenda"><div class="modal largo">
+  <button class="m-x" data-fechar aria-label="Fechar">✕</button>
   <h3>Cirurgias lidas da agenda</h3>
   <div class="sub" id="agSub">Uma linha por paciente. Confira os cirurgiões e a quantidade antes de criar.</div>
   <div class="ag-topo">
@@ -431,10 +529,21 @@
   <div class="m-erro" id="agErro"></div>
   <div class="m-acoes"><button class="b-sec" data-fechar>Cancelar</button><button class="b-pri" id="agOk" disabled>Criar cirurgias</button></div>
 </div></div>
-<div class="zoom" id="zoom"><img id="zoomImg" alt="Foto da agenda ampliada"></div>
+<div class="zoom" id="zoom">
+  <div class="zbar">
+    <button id="zMenos" aria-label="Afastar">－</button>
+    <button id="zMais" aria-label="Aproximar">＋</button>
+    <button id="zAjustar">Ajustar</button>
+    <button id="zBaixar" style="display:none">⬇ Baixar</button>
+    <small id="zDica">Pinça com 2 dedos, roda do mouse ou toque duplo para ampliar · arraste para mover</small>
+    <button class="zfechar" id="zFechar">Fechar ✕</button>
+  </div>
+  <div class="zarea" id="zArea"><img id="zoomImg" alt="Imagem ampliada" draggable="false"></div>
+</div>
 
 <!-- Modal: retirada / entrega -->
-<div class="fundo" id="mSaida"><div class="modal">
+<div class="fundo fixo" id="mSaida"><div class="modal">
+  <button class="m-x" data-fechar aria-label="Fechar">✕</button>
   <h3>Retirada / Entrega</h3>
   <div class="sub" id="sPac"></div>
   <div class="opcoes">
@@ -451,6 +560,62 @@
   <h3 id="cfTitulo"></h3>
   <div class="sub" id="cfTexto"></div>
   <div class="m-acoes"><button class="b-sec" data-fechar>Voltar</button><button class="b-pri" id="cfOk">Confirmar</button></div>
+</div></div>
+
+<!-- Página PSICOTRÓPICOS -->
+<div class="tela-psico" id="telaPsico">
+  <div class="ps-topo">
+    <button id="psVoltar">← FARMA ACOMP</button>
+    <h2>PSICOTRÓPICOS<small>Notas fiscais de medicamentos controlados</small></h2>
+    <span class="ps-chip" id="psSetorChip" style="display:none"></span>
+    <button id="psSair" style="display:none">SAIR</button>
+  </div>
+  <div class="ps-wrap">
+    <div class="ps-card ps-login" id="psLogin">
+      <h3>Acesso</h3>
+      <div class="sub">Selecione o seu setor e digite a senha.</div>
+      <div class="ps-setores"><button data-setor="FARM">FARMÁCIA CENTRAL</button><button data-setor="CC">CENTRO CIRÚRGICO</button></div>
+      <div class="campo"><label for="psSenha">Senha</label><input id="psSenha" type="password" maxlength="20" autocomplete="off"></div>
+      <div class="m-erro" id="psErro"></div>
+      <button class="b-pri w-full" id="psEntrar">ENTRAR</button>
+    </div>
+    <div id="psApp" style="display:none">
+      <div class="ps-card" id="psAnexarBox">
+        <h3>Anexar notas</h3>
+        <div class="sub">Toque no mês da nota para anexar. Pode enviar várias de uma vez: foto pela câmera, imagem da galeria ou PDF.</div>
+        <div class="ps-ano"><button id="psAnoAnt" aria-label="Ano anterior">‹</button><b id="psAno"></b><button id="psAnoProx" aria-label="Próximo ano">›</button></div>
+        <div class="ps-meses" id="psMeses"></div>
+      </div>
+      <div class="ps-card">
+        <h3>Consultar notas</h3>
+        <div class="sub">Escolha o ano e o mês e toque em Buscar.</div>
+        <div class="ps-busca">
+          <div class="campo"><label for="psBAno">Ano</label><select id="psBAno"></select></div>
+          <div class="campo" style="flex:1"><label for="psBMes">Mês</label><select id="psBMes"></select></div>
+          <button class="b-pri" id="psBuscar">BUSCAR</button>
+        </div>
+        <div class="ps-res" id="psRes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: anexar notas de psicotrópicos -->
+<div class="fundo fixo" id="mPsicoUp"><div class="modal">
+  <button class="m-x" data-fechar aria-label="Fechar">✕</button>
+  <h3 id="puTitulo">Anexar notas</h3>
+  <div class="sub">Confira se a nota inteira está legível antes de enviar.</div>
+  <div class="presc-botoes tres">
+    <button id="puCamera">Tirar foto</button>
+    <button id="puGaleria">Galeria</button>
+    <button id="puPdf">PDF</button>
+  </div>
+  <input type="file" id="puInCamera" accept="image/*" capture="environment" style="display:none">
+  <input type="file" id="puInGaleria" accept="image/*" multiple style="display:none">
+  <input type="file" id="puInPdf" accept="application/pdf" multiple style="display:none">
+  <div class="ps-up-lista" id="puLista"></div>
+  <div class="m-erro" id="puErro"></div>
+  <div class="m-acoes"><button class="b-sec" data-fechar>Cancelar</button><button class="b-pri" id="puOk" disabled>Enviar</button></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -542,9 +707,12 @@
     });
   }
   function $(id){ return document.getElementById(id); }
+  var BTN_PSICO = '<button class="chip btn psico" id="btnPsico">PSICOTRÓPICOS</button>';
   var PILL = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="currentColor"/></g></svg>';
   function ehRpa(){ return !!(sessao && sessao.perfil === 'RPA'); }
-  function ehFarm(){ return !!(sessao && sessao.perfil !== 'RPA'); }
+  function ehPosto(){ return !!(sessao && sessao.perfil === 'POSTO'); }
+  function ehFarm(){ return !!(sessao && (sessao.perfil === 'FARM' || !sessao.perfil)); }
+  function podeBaixar(){ return ehFarm(); }
   function listaPresc(it){ try { var l = JSON.parse(it.prescricoes || '[]'); return (l && l.length) ? l : []; } catch(e){ return []; } }
   function nomeDe(it){ return it.paciente || ((it.cirurgia ? it.cirurgia + ' — ' : '') + 'sem nome'); }
 
@@ -592,10 +760,11 @@
       out.push(it);
     }
     out.sort(function(a, z){
-      function grupo(x){ if (x.cancelado === 'SIM') return 2; return statusNum(x) === 3 ? 1 : 0; }
+      // prioridade: 1) prescrição recebida / em separação  2) aguardando  3) pronta p/ retirada  4) finalizadas  5) canceladas
+      function grupo(x){ if (x.cancelado === 'SIM') return 4; return [1, 0, 2, 3][statusNum(x)]; }
       var ga = grupo(a), gz = grupo(z);
       if (ga !== gz) return ga - gz;
-      if (ga === 1) return (z.saidaEm || '').localeCompare(a.saidaEm || '');
+      if (ga === 3) return (z.saidaEm || '').localeCompare(a.saidaEm || '');
       var ha = a.horario || '99:99', hz = z.horario || '99:99';
       if (ha !== hz) return ha.localeCompare(hz);
       return (a.criadoEm || '').localeCompare(z.criadoEm || '');
@@ -610,14 +779,16 @@
     $('btnHoje').style.display = (estado.hoje && estado.data !== estado.hoje) ? '' : 'none';
     $('btnNovo').style.display = ehFarm() ? '' : 'none';
     $('modoBox').innerHTML = sessao
-      ? '<span class="chip">' + (ehRpa() ? 'RPA' : 'Farmácia') + ' · ' + esc(sessao.nome) + '</span>' +
-        (ehFarm() ? '<button class="chip btn tel" id="btnWhats" title="Avisos no Telegram" aria-label="Avisos no Telegram"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>Avisos</button>' : '') +
-        '<button class="chip btn" id="btnSair">Sair</button>'
-      : '<span class="chip">Modo consulta</span><button class="chip btn" id="btnEntrar">Farmácia</button><button class="chip btn" id="btnRpa">RPA</button>';
+      ? '<span class="chip">' + (ehPosto() ? 'POSTO' : (ehRpa() ? 'RPA' : 'FARMÁCIA') + ' · ' + esc(sessao.nome)) + '</span>' +
+        (ehFarm() ? '<button class="chip btn tel" id="btnWhats" title="Avisos no Telegram" aria-label="Avisos no Telegram"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>AVISOS</button>' : '') +
+        '<button class="chip btn" id="btnSair">SAIR</button>' + BTN_PSICO
+      : '<span class="chip">MODO CONSULTA</span><button class="chip btn" id="btnEntrar">FARMÁCIA</button><button class="chip btn" id="btnRpa">RPA</button><button class="chip btn" id="btnPosto">POSTO</button>' + BTN_PSICO;
     var bs = $('btnSair'); if (bs) bs.onclick = sair;
     var be = $('btnEntrar'); if (be) be.onclick = function(){ abrirLogin('FARM'); };
     var br = $('btnRpa'); if (br) br.onclick = function(){ abrirLogin('RPA'); };
+    var bp = $('btnPosto'); if (bp) bp.onclick = function(){ abrirLogin('POSTO'); };
     var bw = $('btnWhats'); if (bw) bw.onclick = abrirWhats;
+    var bpsi = $('btnPsico'); if (bpsi) bpsi.onclick = abrirPsico;
 
     // resumo
     var c = { todos:0, '0':0, '1':0, '2':0, '3':0 };
@@ -706,9 +877,12 @@
 
     var acoes = '';
     if (ehRpa()) {
-      if (!canc && st < 3) acoes = '<div class="acoes"><button class="btn-rpa' + (presc.length ? ' ja' : '') + '" data-acao="anexar" data-id="' + it.id + '"><span class="l1">' + PILL +
-        'Anexar prescrição</span>' + (presc.length ? '<small>Já existe ' + (presc.length === 1 ? '1 arquivo anexado' : presc.length + ' arquivos anexados') + '</small>' : '') + '</button></div>';
-    } else if (sessao) {
+      if (canc) acoes = '<div class="acoes"><button class="btn-acao" style="background:#d6213b" data-acao="reativar" data-id="' + it.id + '">Reativar cirurgia</button></div>';
+      else if (st < 3) acoes = '<div class="acoes"><button class="btn-rpa' + (presc.length ? ' ja' : '') + '" data-acao="anexar" data-id="' + it.id + '"><span class="l1">' + PILL +
+        'Anexar prescrição</span>' + (presc.length ? '<small>Já existe ' + (presc.length === 1 ? '1 arquivo anexado' : presc.length + ' arquivos anexados') + '</small>' : '') + '</button>' +
+        '<button class="btn-mais" data-acao="menu" data-id="' + it.id + '" aria-label="Mais opções">⋯</button></div>' +
+        (estado.menuAberto === it.id ? '<div class="menu"><button class="perigo" data-acao="cancelar" data-id="' + it.id + '">Cancelar cirurgia</button></div>' : '');
+    } else if (ehFarm()) {
       var btn = '';
       if (!canc && st === 0) btn = '<button class="btn-acao a0" data-acao="avancar" data-id="' + it.id + '">Prescrição recebida</button>';
       else if (!canc && st === 1) btn = '<button class="btn-acao a1" data-acao="avancar" data-id="' + it.id + '">Concluir separação</button>';
@@ -763,8 +937,8 @@
   }
 
   /* ---------------- Modais e toast ---------------- */
-  function abrir(id){ $(id).className = 'fundo aberto'; }
-  function fechar(id){ $(id).className = 'fundo'; }
+  function abrir(id){ $(id).classList.add('aberto'); }
+  function fechar(id){ $(id).classList.remove('aberto'); }
   var tTimer;
   function toast(msg, erro){
     var t = $('toast');
@@ -781,34 +955,37 @@
   }
   function erroAcao(msg){
     toast(msg, true);
-    if (/PIN inválido|Senha inválida|Senha da RPA inválida/.test(msg)) { salvarSessao(null); render(); }
+    if (/PIN inválido|Senha inválida|Senha da RPA inválida|Senha do Posto inválida/.test(msg)) { salvarSessao(null); render(); }
     carregar(true);
   }
 
   /* ---------------- Login (Farmácia ou RPA) ---------------- */
   var loginPerfil = 'FARM';
   function abrirLogin(perfil){
-    loginPerfil = perfil === 'RPA' ? 'RPA' : 'FARM';
-    var rpa = loginPerfil === 'RPA';
-    $('lgTitulo').textContent = rpa ? 'Entrar como RPA' : 'Entrar como Farmácia';
-    $('lgSub').textContent = rpa ? 'Acesso da RPA para anexar a foto da prescrição de cada paciente.' : 'Libera os botões de atualização neste aparelho. Os postos podem ficar só no modo consulta.';
-    $('lgPinLbl').textContent = rpa ? 'Senha da RPA' : 'PIN da farmácia';
+    loginPerfil = (perfil === 'RPA' || perfil === 'POSTO') ? perfil : 'FARM';
+    var T = {
+      FARM:  ['Entrar como Farmácia', 'Libera os botões de atualização neste aparelho.', 'PIN da farmácia'],
+      RPA:   ['Entrar como RPA', 'Acesso da RPA para anexar a foto da prescrição de cada paciente.', 'Senha da RPA'],
+      POSTO: ['Entrar como Posto', 'Acesso do posto de enfermagem para ver as prescrições anexadas. O acesso fica salvo neste aparelho.', 'Senha do Posto']
+    }[loginPerfil];
+    $('lgTitulo').textContent = T[0]; $('lgSub').textContent = T[1]; $('lgPinLbl').textContent = T[2];
+    $('lgNomeCampo').style.display = loginPerfil === 'POSTO' ? 'none' : '';
     $('lgErro').textContent = ''; $('lgPin').value = '';
     $('lgNome').value = ultimoNome();
-    abrir('mLogin'); setTimeout(function(){ $('lgNome').focus(); }, 50);
+    abrir('mLogin'); setTimeout(function(){ (loginPerfil === 'POSTO' ? $('lgPin') : $('lgNome')).focus(); }, 50);
   }
   function ultimoNome(){ try { return localStorage.getItem('medpos_nome') || ''; } catch(e){ return ''; } }
   $('lgOk').onclick = function(){
-    var nome = $('lgNome').value.replace(/\s+/g,' ').trim();
+    var nome = loginPerfil === 'POSTO' ? 'POSTO' : $('lgNome').value.replace(/\s+/g,' ').trim().toUpperCase();
     var senha = $('lgPin').value.trim();
     if (!nome) { $('lgErro').textContent = 'Informe seu nome.'; return; }
-    if (!senha) { $('lgErro').textContent = loginPerfil === 'RPA' ? 'Informe a senha.' : 'Informe o PIN.'; return; }
+    if (!senha) { $('lgErro').textContent = loginPerfil === 'FARM' ? 'Informe o PIN.' : 'Informe a senha.'; return; }
     var b = this; b.disabled = true;
     api('apiEntrar', [senha, loginPerfil], function(perfil){
       b.disabled = false;
-      try { localStorage.setItem('medpos_nome', nome); } catch(e){}
+      if (loginPerfil !== 'POSTO') { try { localStorage.setItem('medpos_nome', nome); } catch(e){} }
       salvarSessao({ nome:nome, pin:senha, perfil:perfil });
-      fechar('mLogin'); estado.menuAberto = null; render(); toast(perfil === 'RPA' ? 'Acesso RPA ativado' : 'Modo farmácia ativado');
+      fechar('mLogin'); estado.menuAberto = null; render(); toast(perfil === 'RPA' ? 'Acesso RPA ativado' : perfil === 'POSTO' ? 'Acesso do Posto ativado' : 'Modo farmácia ativado');
     }, function(msg){ b.disabled = false; $('lgErro').textContent = msg; });
   };
   $('lgPin').onkeydown = function(e){ if (e.keyCode === 13) $('lgOk').click(); };
@@ -959,7 +1136,7 @@
   // cancelar/fechar durante a leitura descarta o resultado que chegar depois
   $('mAgenda').addEventListener('click', function(e){
     var t = e.target;
-    if (ag.lendo && (t === this || t.hasAttribute('data-fechar'))) { pedidoAgenda++; ag.lendo = false; clearInterval(cronoTimer); }
+    if (ag.lendo && (t === this || (t.hasAttribute && t.hasAttribute('data-fechar')))) { pedidoAgenda++; ag.lendo = false; clearInterval(cronoTimer); }
   });
   function lerAgenda(dataUrl){
     ag.fotoUrl = dataUrl; ag.itens = []; ag.lendo = true;
@@ -971,7 +1148,7 @@
       var el = $('agCrono'); if (el) el.textContent = seg + ' s';
       var lento = $('agLento'); if (lento && seg >= 40) lento.style.display = '';
     }, 500);
-    $('agImg').src = dataUrl; $('zoomImg').src = dataUrl;
+    $('agImg').src = dataUrl;
     $('agData').value = estado.data; $('agErro').textContent = '';
     $('agSub').textContent = 'Uma linha por paciente. Confira os cirurgiões e a quantidade antes de criar.';
     renderAgenda(); abrir('mAgenda');
@@ -1099,8 +1276,7 @@
     }
   });
   $('agData').onchange = function(){ marcarRepetidos(); renderAgenda(); };
-  $('agImg').onclick = function(){ $('zoom').className = 'zoom aberto'; };
-  $('zoom').onclick = function(){ this.className = 'zoom'; };
+  $('agImg').onclick = function(){ abrirZoom($('agImg').src, null); };
   $('agOk').onclick = function(){
     var lista = [];
     for (var i = 0; i < ag.itens.length; i++) {
@@ -1174,7 +1350,7 @@
     fs.forEach(function(f){
       if (!/^image\//.test(f.type)) return;
       if (pr.fotos.length >= 6) { $('prErro').textContent = 'Máximo de 6 fotos.'; return; }
-      reduzirImagem(f, 2000, function(url){ pr.fotos.push(url); renderThumbs(); }, function(){ $('prErro').textContent = 'Não foi possível abrir a imagem.'; });
+      reduzirImagem(f, 3200, function(url){ pr.fotos.push(url); renderThumbs(); }, function(){ $('prErro').textContent = 'Não foi possível abrir a imagem.'; });
     });
   }
   $('prInCamera').onchange = receberArquivos;
@@ -1272,79 +1448,196 @@
     }
   };
 
-  /* ---------------- Ver prescrição ---------------- */
-  var verId = null, fotoOriginal = {}, fotoRot = {}, giroTimer = {};
-  function abrirVer(it){
-    verId = it.id;
-    var l = listaPresc(it), farm = ehFarm();
-    $('verPac').innerHTML = '<b>' + esc(nomeDe(it)) + '</b> · Dr(a). ' + esc(it.medico) + (it.quarto ? ' · Quarto ' + esc(it.quarto) : '');
-    var h = '';
-    for (var i = l.length - 1; i >= 0; i--) {
-      var fid = esc(l[i].id);
-      fotoRot[l[i].id] = Number(l[i].rot) || 0;
-      h += '<div class="ver-item"><img data-foto="' + fid + '" alt="Foto da prescrição">' +
-        '<div class="ver-giro">' +
-          (farm ? '<button data-vgira="' + fid + '" data-g="-90">⟲ Girar</button><button data-vgira="' + fid + '" data-g="90">⟳ Girar</button><small id="vg_' + fid + '"></small>' : '') +
-          '<button class="lixo" data-vexcluir="' + fid + '" aria-label="Excluir esta foto"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Excluir</button></div>' +
-        '<div class="ver-meta">Enviada por ' + esc(l[i].por) + ' · ' + esc(fmtHora(l[i].em)) + '</div>' +
-        (l[i].obs ? '<div class="ver-obs"><b>Obs.:</b> ' + esc(l[i].obs) + '</div>' : '') + '</div>';
-    }
-    $('verLista').innerHTML = h || '<div class="vazio">Nenhuma foto.</div>';
-    $('verAnexar').style.display = (it.cancelado !== 'SIM' && statusNum(it) < 3) ? '' : 'none';
-    abrir('mVer');
-    var imgs = $('verLista').querySelectorAll('img[data-foto]');
-    Array.prototype.forEach.call(imgs, function(img){
-      var fid = img.getAttribute('data-foto');
-      if (fotoOriginal[fid]) { mostrarFoto(fid); return; }
-      img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80"><text x="150" y="45" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#6b7785">Carregando foto…</text></svg>');
-      api('apiFoto', [sessao.pin, fid], function(url){ fotoOriginal[fid] = url; mostrarFoto(fid); }, function(msg){ img.alt = msg; img.src = ''; });
+  /* ---------------- Zoom de imagem (pinça, roda do mouse, toque duplo) ---------------- */
+  var Z = { s:1, x:0, y:0, fit:1, w:0, h:0, nome:null, ptrs:{}, pinch:null, pan:null, ultimoToque:0 };
+  function abrirZoom(url, nomeDownload, opc){
+    var img = $('zoomImg');
+    opc = opc || {};
+    Z.nome = nomeDownload; Z.baixarUrl = opc.baixarUrl || null;
+    $('zBaixar').style.display = (nomeDownload && (opc.permitirBaixar || podeBaixar())) ? '' : 'none';
+    $('zoom').className = 'zoom aberto';
+    img.onload = function(){ Z.w = img.naturalWidth; Z.h = img.naturalHeight; zAjustar(); };
+    img.src = url;
+    if (img.complete && img.naturalWidth) { Z.w = img.naturalWidth; Z.h = img.naturalHeight; zAjustar(); }
+  }
+  function fecharZoom(){ $('zoom').className = 'zoom'; Z.ptrs = {}; Z.pinch = Z.pan = null; }
+  function zAplicar(){ $('zoomImg').style.transform = 'translate(' + Z.x + 'px,' + Z.y + 'px) scale(' + Z.s + ')'; }
+  function zAjustar(){
+    var a = $('zArea'), W = a.clientWidth, H = a.clientHeight;
+    if (!Z.w || !W) return;
+    Z.fit = Math.min(W / Z.w, H / Z.h, 1);
+    Z.s = Z.fit; Z.x = (W - Z.w * Z.s) / 2; Z.y = (H - Z.h * Z.s) / 2; zAplicar();
+  }
+  // zoom mantendo fixo o ponto (px, py) da tela
+  function zEm(novo, px, py){
+    var max = Math.max(Z.fit * 12, 4); // até 4x os pixels reais da foto
+    novo = Math.max(Z.fit * 0.8, Math.min(max, novo));
+    Z.x = px - (px - Z.x) * (novo / Z.s); Z.y = py - (py - Z.y) * (novo / Z.s); Z.s = novo; zAplicar();
+  }
+  function zCentro(){ var a = $('zArea'); return [a.clientWidth / 2, a.clientHeight / 2]; }
+  $('zMais').onclick = function(){ var c = zCentro(); zEm(Z.s * 1.6, c[0], c[1]); };
+  $('zMenos').onclick = function(){ var c = zCentro(); zEm(Z.s / 1.6, c[0], c[1]); };
+  $('zAjustar').onclick = zAjustar;
+  $('zFechar').onclick = fecharZoom;
+  $('zBaixar').onclick = function(){ baixarImagem(Z.baixarUrl || $('zoomImg').src, Z.nome); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('zoom').className.indexOf('aberto') !== -1) fecharZoom(); });
+  window.addEventListener('resize', function(){ if ($('zoom').className.indexOf('aberto') !== -1) zAjustar(); });
+  (function(){
+    var area = $('zArea');
+    function pos(e){ var r = area.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    area.addEventListener('wheel', function(e){
+      e.preventDefault(); var p = pos(e);
+      zEm(Z.s * (e.deltaY < 0 ? 1.18 : 1 / 1.18), p[0], p[1]);
+    }, { passive:false });
+    area.addEventListener('dblclick', function(e){
+      var p = pos(e); if (Z.s > Z.fit * 1.5) zAjustar(); else zEm(Z.fit * 3.5, p[0], p[1]);
     });
+    area.addEventListener('pointerdown', function(e){
+      area.setPointerCapture(e.pointerId);
+      Z.ptrs[e.pointerId] = pos(e);
+      var ids = Object.keys(Z.ptrs);
+      if (ids.length === 2) {
+        var a = Z.ptrs[ids[0]], b = Z.ptrs[ids[1]];
+        Z.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: Z.s }; Z.pan = null;
+      } else if (ids.length === 1) {
+        Z.pan = { px: Z.ptrs[ids[0]][0], py: Z.ptrs[ids[0]][1], x: Z.x, y: Z.y };
+        // toque duplo no celular
+        var agora = Date.now();
+        if (e.pointerType === 'touch' && agora - Z.ultimoToque < 300) { var p = pos(e); if (Z.s > Z.fit * 1.5) zAjustar(); else zEm(Z.fit * 3.5, p[0], p[1]); Z.pan = null; }
+        Z.ultimoToque = agora;
+        area.className = 'zarea arrastando';
+      }
+    });
+    area.addEventListener('pointermove', function(e){
+      if (!Z.ptrs[e.pointerId]) return;
+      Z.ptrs[e.pointerId] = pos(e);
+      var ids = Object.keys(Z.ptrs);
+      if (ids.length === 2 && Z.pinch) {
+        var a = Z.ptrs[ids[0]], b = Z.ptrs[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        zEm(Z.pinch.s * d / Z.pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      } else if (ids.length === 1 && Z.pan) {
+        var p = Z.ptrs[ids[0]];
+        Z.x = Z.pan.x + p[0] - Z.pan.px; Z.y = Z.pan.y + p[1] - Z.pan.py; zAplicar();
+      }
+    });
+    function solta(e){
+      delete Z.ptrs[e.pointerId];
+      var ids = Object.keys(Z.ptrs);
+      Z.pinch = null;
+      if (ids.length === 1) Z.pan = { px: Z.ptrs[ids[0]][0], py: Z.ptrs[ids[0]][1], x: Z.x, y: Z.y }; else Z.pan = null;
+      if (!ids.length) area.className = 'zarea';
+    }
+    area.addEventListener('pointerup', solta);
+    area.addEventListener('pointercancel', solta);
+  })();
+
+  /* ---------------- Download da prescrição ---------------- */
+  function nomeArquivo(id){
+    var it = achar(id), base = it ? (it.paciente || ('Dr ' + it.medico)) : 'prescricao';
+    base = base.normalize ? base.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : base;
+    return 'Prescricao ' + base.replace(/[^\w ]+/g, '').trim().replace(/\s+/g, ' ') + ' ' + (it ? it.data : '') + '.jpg';
+  }
+  function baixarImagem(url, nome){
+    try {
+      var a = document.createElement('a');
+      a.href = url; a.download = nome || 'prescricao.jpg';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('Download iniciado');
+    } catch(e){ toast('Não foi possível baixar neste aparelho.', true); }
+  }
+
+  /* ---------------- Ver prescrição (uma foto por vez; barra e rodapé fixos) ---------------- */
+  var verId = null, verIdx = 0, fotoOriginal = {}, fotoRot = {}, giroTimer = {};
+  function verLista(){ var it = achar(verId); return it ? listaPresc(it) : []; }
+  function fotoAtual(){ var l = verLista(); return l[verIdx] || null; }
+  function abrirVer(it, idx){
+    verId = it.id;
+    var l = listaPresc(it);
+    verIdx = (typeof idx === 'number') ? Math.max(0, Math.min(idx, l.length - 1)) : l.length - 1; // começa pela mais recente
+    l.forEach(function(f){ fotoRot[f.id] = Number(f.rot) || 0; });
+    $('verPac').innerHTML = '<span><b>Paciente:</b> ' + esc(it.paciente || '—') + '</span><span><b>Médico:</b> Dr(a). ' + esc(it.medico || '—') + '</span><span><b>Quarto:</b> ' + esc(it.quarto || '—') + '</span>';
+    var farm = ehFarm();
+    Array.prototype.forEach.call(document.querySelectorAll('#verBarra .so-farm'), function(b){ b.style.display = farm ? '' : 'none'; });
+    $('verExcluir').style.display = ehPosto() ? 'none' : '';
+    $('verAnexar').style.display = (!ehPosto() && it.cancelado !== 'SIM' && statusNum(it) < 3) ? '' : 'none';
+    $('verStatus').textContent = '';
+    if ($('mVer').className.indexOf('aberto') === -1) { $('verJanela').style.transform = ''; abrir('mVer'); }
+    renderVerFoto();
+  }
+  function renderVerFoto(){
+    var l = verLista(), f = l[verIdx];
+    $('verNav').style.display = l.length > 1 ? '' : 'none';
+    $('verPos').textContent = 'Foto ' + (verIdx + 1) + ' de ' + l.length;
+    if (!f) { $('verLista').innerHTML = '<div class="vazio">Nenhuma foto.</div>'; return; }
+    $('verLista').innerHTML = '<img data-foto="' + esc(f.id) + '" alt="Foto da prescrição" title="Clique para ampliar">' +
+      '<div class="ver-meta">Enviada por ' + esc(f.por) + ' · ' + esc(fmtHora(f.em)) + '</div>' +
+      (f.obs ? '<div class="ver-obs"><b>Obs.:</b> ' + esc(f.obs) + '</div>' : '');
+    var img = imgDaFoto(f.id);
+    if (fotoOriginal[f.id]) { mostrarFoto(f.id); return; }
+    img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80"><text x="150" y="45" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#6b7785">Carregando foto…</text></svg>');
+    var fid = f.id;
+    api('apiFoto', [sessao.pin, fid], function(url){ fotoOriginal[fid] = url; mostrarFoto(fid); }, function(msg){ var im = imgDaFoto(fid); if (im) { im.alt = msg; im.src = ''; } });
   }
   function imgDaFoto(fid){
-    var imgs = $('verLista').querySelectorAll('img[data-foto]');
-    for (var i = 0; i < imgs.length; i++) if (imgs[i].getAttribute('data-foto') === fid) return imgs[i];
-    return null;
+    var im = $('verLista').querySelector('img[data-foto]');
+    return (im && im.getAttribute('data-foto') === fid) ? im : null;
   }
   function mostrarFoto(fid){
     var img = imgDaFoto(fid);
     if (!img || !fotoOriginal[fid]) return;
-    girarImagem(fotoOriginal[fid], fotoRot[fid] || 0, function(url){ img.src = url; });
+    girarImagem(fotoOriginal[fid], fotoRot[fid] || 0, function(url){ var im = imgDaFoto(fid); if (im) im.src = url; });
   }
-  $('verLista').onclick = function(e){
-    var t = e.target;
-    var exc = t.closest ? t.closest('[data-vexcluir]') : null;
-    if (exc) {
-      var fx = exc.getAttribute('data-vexcluir'), it0 = achar(verId), total = it0 ? listaPresc(it0).length : 0;
-      var aviso = (total === 1 && it0 && statusNum(it0) === 1)
-        ? '<br><br>É a única foto desta paciente: o status vai voltar para <b>Aguardando prescrição</b>.' : '';
-      confirmar('Excluir esta foto?', 'A foto vai para a lixeira do Google Drive (pode ser recuperada por 30 dias).' + aviso, 'Excluir', true, function(){
-        api('apiExcluirFoto', [sessao.pin, verId, fx], function(reg){
-          substituir(reg); render(); toast('Foto excluída');
-          var it = achar(verId);
-          if (it && listaPresc(it).length) abrirVer(it); else fechar('mVer');
-        }, function(msg){ toast(msg, true); });
-      });
-      return;
-    }
-    var fid = t.getAttribute && t.getAttribute('data-vgira');
-    if (fid) {
-      if (!fotoOriginal[fid]) return;
-      fotoRot[fid] = (((fotoRot[fid] || 0) + Number(t.getAttribute('data-g'))) % 360 + 360) % 360;
-      mostrarFoto(fid);
-      var aviso = $('vg_' + fid); if (aviso) aviso.textContent = 'salvando…';
-      clearTimeout(giroTimer[fid]);
-      giroTimer[fid] = setTimeout(function(){
-        var graus = fotoRot[fid];
-        api('apiGirarFoto', [sessao.pin, verId, fid, graus], function(reg){
-          substituir(reg); render();
-          var a = $('vg_' + fid); if (a) a.textContent = 'posição salva ✓';
-        }, function(msg){ var a = $('vg_' + fid); if (a) a.textContent = ''; toast(msg, true); });
-      }, 700);
-      return;
-    }
-    if (t.tagName === 'IMG' && /^data:image\/(jpeg|png|webp)/.test(t.src)) { $('zoomImg').src = t.src; $('zoom').className = 'zoom aberto'; }
+  function urlAtual(){ var f = fotoAtual(), im = f && imgDaFoto(f.id); return (im && /^data:image\/(jpeg|png|webp)/.test(im.src)) ? im.src : null; }
+  $('verAnt').onclick = function(){ var n = verLista().length; verIdx = (verIdx - 1 + n) % n; renderVerFoto(); };
+  $('verProx').onclick = function(){ var n = verLista().length; verIdx = (verIdx + 1) % n; renderVerFoto(); };
+  $('verZoom').onclick = function(){ var u = urlAtual(); if (!u) { toast('A foto ainda está carregando…'); return; } abrirZoom(u, nomeArquivo(verId)); };
+  $('verLista').onclick = function(e){ if (e.target.tagName === 'IMG') $('verZoom').click(); };
+  $('verBaixar').onclick = function(){ var u = urlAtual(); if (!u) { toast('A foto ainda está carregando…'); return; } baixarImagem(u, nomeArquivo(verId)); };
+  function girar(g){
+    var f = fotoAtual(); if (!f || !fotoOriginal[f.id]) return;
+    var fid = f.id;
+    fotoRot[fid] = (((fotoRot[fid] || 0) + g) % 360 + 360) % 360;
+    mostrarFoto(fid);
+    $('verStatus').textContent = 'salvando…';
+    clearTimeout(giroTimer[fid]);
+    giroTimer[fid] = setTimeout(function(){
+      api('apiGirarFoto', [sessao.pin, verId, fid, fotoRot[fid]], function(reg){
+        substituir(reg); render(); $('verStatus').textContent = 'posição salva ✓';
+      }, function(msg){ $('verStatus').textContent = ''; toast(msg, true); });
+    }, 700);
+  }
+  $('verGEsq').onclick = function(){ girar(-90); };
+  $('verGDir').onclick = function(){ girar(90); };
+  $('verExcluir').onclick = function(){
+    var f = fotoAtual(), it0 = achar(verId); if (!f || !it0) return;
+    var total = listaPresc(it0).length;
+    var aviso = (total === 1 && statusNum(it0) === 1) ? '<br><br>É a única foto desta paciente: o status vai voltar para <b>Aguardando prescrição</b>.' : '';
+    confirmar('Excluir esta foto?', 'A foto vai para a lixeira do Google Drive (pode ser recuperada por 30 dias).' + aviso, 'Excluir', true, function(){
+      api('apiExcluirFoto', [sessao.pin, verId, f.id], function(reg){
+        substituir(reg); render(); toast('Foto excluída');
+        var it = achar(verId);
+        if (it && listaPresc(it).length) abrirVer(it, Math.min(verIdx, listaPresc(it).length - 1)); else fechar('mVer');
+      }, function(msg){ toast(msg, true); });
+    });
   };
   $('verAnexar').onclick = function(){ var it = achar(verId); fechar('mVer'); if (it) abrirPresc(it); };
+
+  // arrastar a janela do visualizador pelo cabeçalho (computador)
+  (function(){
+    var cab = $('verCab'), jan = $('verJanela'), d = null, dx = 0, dy = 0;
+    cab.addEventListener('pointerdown', function(e){
+      if (e.pointerType !== 'mouse' || e.target.closest('button')) return;
+      var m = /translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(jan.style.transform || '');
+      dx = m ? +m[1] : 0; dy = m ? +m[2] : 0;
+      d = { x: e.clientX, y: e.clientY }; cab.setPointerCapture(e.pointerId); cab.classList.add('arrastando');
+    });
+    cab.addEventListener('pointermove', function(e){
+      if (!d) return;
+      jan.style.transform = 'translate(' + (dx + e.clientX - d.x) + 'px,' + (dy + e.clientY - d.y) + 'px)';
+    });
+    function fim(){ d = null; cab.classList.remove('arrastando'); }
+    cab.addEventListener('pointerup', fim); cab.addEventListener('pointercancel', fim);
+  })();
 
   /* ---------------- Retirada / entrega ---------------- */
   var saidaId = null, saidaTipo = null;
@@ -1407,15 +1700,16 @@
       if (estado.menuAberto) { estado.menuAberto = null; render(); }
       return;
     }
-    if (el.hasAttribute('data-fechar')) { var f = el; while (f && f.className.indexOf('fundo') === -1) f = f.parentNode; if (f) f.className = 'fundo'; return; }
+    if (el.hasAttribute('data-fechar')) { var f = el; while (f && !(f.classList && f.classList.contains('fundo'))) f = f.parentNode; if (f) f.classList.remove('aberto'); return; }
     var filtro = el.getAttribute('data-filtro');
     if (filtro) { estado.filtro = (estado.filtro === filtro || filtro === 'todos') ? 'todos' : filtro; render(); return; }
 
     var acao = el.getAttribute('data-acao'), id = el.getAttribute('data-id'), it = achar(id);
     if (!it || !sessao) return;
-    if (acao === 'anexar') { estado.menuAberto = null; abrirPresc(it); render(); return; }
+    if (acao === 'anexar') { if (ehPosto()) return; estado.menuAberto = null; abrirPresc(it); render(); return; }
     if (acao === 'verPresc') { estado.menuAberto = null; abrirVer(it); return; }
-    if (ehRpa()) return; // RPA só anexa e vê prescrições
+    if (ehRpa() && (acao === 'menu' || acao === 'cancelar' || acao === 'reativar')) { /* RPA pode cancelar/reativar */ }
+    else if (!ehFarm()) return; // RPA só anexa e vê; Posto só vê
     if (acao === 'menu') { estado.menuAberto = (estado.menuAberto === id) ? null : id; render(); return; }
     estado.menuAberto = null;
     if (acao === 'avancar') avancar(it);
@@ -1439,7 +1733,7 @@
 
   // fechar modal clicando no fundo
   var fundos = document.querySelectorAll('.fundo');
-  for (var fi = 0; fi < fundos.length; fi++) fundos[fi].addEventListener('click', function(e){ if (e.target === this) this.className = 'fundo'; });
+  for (var fi = 0; fi < fundos.length; fi++) fundos[fi].addEventListener('click', function(e){ if (e.target === this && !this.classList.contains('fixo')) this.classList.remove('aberto'); });
 
   /* ---------------- Navegação de data e busca ---------------- */
   function irPara(d){ if (!d) return; estado.data = d; estado.itens = []; estado.filtro = 'todos'; render(); carregar(); }
@@ -1448,6 +1742,235 @@
   $('btnHoje').onclick = function(){ irPara(estado.hoje); };
   $('dataInput').onchange = function(){ irPara(this.value); };
   $('busca').oninput = function(){ estado.busca = this.value.trim(); render(); };
+
+  /* ======================= PSICOTRÓPICOS ======================= */
+  var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var PDF_ICO = '<svg viewBox="0 0 48 60" width="56" height="70" aria-hidden="true"><path d="M4 2h28l12 12v42a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#d6213b" stroke-width="2.5"/><path d="M32 2v12h12" fill="none" stroke="#d6213b" stroke-width="2.5"/><rect x="6" y="32" width="36" height="14" rx="2" fill="#d6213b"/><text x="24" y="43" text-anchor="middle" font-family="Arial" font-weight="700" font-size="11" fill="#fff">PDF</text></svg>';
+  var psSessao = (function(){ try { var x = JSON.parse(localStorage.getItem('medpos_psico') || 'null'); return x && x.senha ? x : null; } catch(e){ return null; } })();
+  var ps = { setorEscolhido:null, ano:new Date().getFullYear(), resumo:null, upMes:null, upArqs:[] };
+  function psSalvar(x){ psSessao = x; try { if (x) localStorage.setItem('medpos_psico', JSON.stringify(x)); else localStorage.removeItem('medpos_psico'); } catch(e){} }
+  function psFarm(){ return !!(psSessao && psSessao.setor === 'FARM'); }
+  function psApi(fn, extra, ok, falha){ api(fn, [psSessao.senha, psSessao.setor].concat(extra || []), ok, function(msg){
+    if (/Senha incorreta/.test(msg)) { psSalvar(null); renderPsico(); }
+    (falha || function(m){ toast(m, true); })(msg);
+  }); }
+  function abrirPsico(){ $('telaPsico').classList.add('aberta'); document.body.style.overflow = 'hidden'; renderPsico(); }
+  function fecharPsico(){ $('telaPsico').classList.remove('aberta'); document.body.style.overflow = ''; }
+  $('psVoltar').onclick = fecharPsico;
+  $('psSair').onclick = function(){ psSalvar(null); renderPsico(); };
+
+  function renderPsico(){
+    var logado = !!psSessao;
+    $('psLogin').style.display = logado ? 'none' : '';
+    $('psApp').style.display = logado ? '' : 'none';
+    $('psSair').style.display = logado ? '' : 'none';
+    $('psSetorChip').style.display = logado ? '' : 'none';
+    if (!logado) { $('psSenha').value = ''; $('psErro').textContent = ''; marcarSetor(ps.setorEscolhido); return; }
+    $('psSetorChip').textContent = psFarm() ? 'FARMÁCIA CENTRAL' : 'CENTRO CIRÚRGICO';
+    $('psAnexarBox').style.display = psFarm() ? '' : 'none';
+    // filtros de busca
+    var hoje = new Date(), anos = '';
+    for (var a = hoje.getFullYear() + 1; a >= 2024; a--) anos += '<option' + (a === hoje.getFullYear() ? ' selected' : '') + '>' + a + '</option>';
+    if (!$('psBAno').options.length) {
+      $('psBAno').innerHTML = anos;
+      $('psBMes').innerHTML = MESES.map(function(m, i){ return '<option value="' + (i + 1) + '"' + (i === hoje.getMonth() ? ' selected' : '') + '>' + m.toUpperCase() + '</option>'; }).join('');
+    }
+    if (psFarm()) carregarResumo();
+  }
+  function marcarSetor(st){
+    ps.setorEscolhido = st;
+    Array.prototype.forEach.call(document.querySelectorAll('.ps-setores button'), function(b){ b.className = b.getAttribute('data-setor') === st ? 'sel' : ''; });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.ps-setores button'), function(b){
+    b.onclick = function(){ marcarSetor(b.getAttribute('data-setor')); $('psSenha').focus(); };
+  });
+  $('psEntrar').onclick = function(){
+    var senha = $('psSenha').value.trim();
+    if (!ps.setorEscolhido) { $('psErro').textContent = 'Selecione o setor.'; return; }
+    if (!senha) { $('psErro').textContent = 'Digite a senha.'; return; }
+    var b = this; b.disabled = true; $('psErro').textContent = '';
+    api('apiPsicoEntrar', [senha, ps.setorEscolhido], function(setor){
+      b.disabled = false; psSalvar({ setor:setor, senha:senha }); renderPsico();
+    }, function(msg){ b.disabled = false; $('psErro').textContent = msg; });
+  };
+  $('psSenha').onkeydown = function(e){ if (e.keyCode === 13) $('psEntrar').click(); };
+
+  // ---- anexar (Farmácia) ----
+  function carregarResumo(){
+    $('psAno').textContent = ps.ano; renderMeses();
+    psApi('apiPsicoResumo', [ps.ano], function(c){ ps.resumo = c; renderMeses(); });
+  }
+  function renderMeses(){
+    var hoje = new Date();
+    $('psMeses').innerHTML = MESES.map(function(m, i){
+      var n = ps.resumo ? ps.resumo[i] : 0;
+      return '<button data-mes="' + (i + 1) + '"' + (ps.ano === hoje.getFullYear() && i === hoje.getMonth() ? ' class="atual"' : '') + '>' + m.toUpperCase() + (n ? '<i>' + n + '</i>' : '') + '</button>';
+    }).join('');
+  }
+  $('psAnoAnt').onclick = function(){ ps.ano--; ps.resumo = null; carregarResumo(); };
+  $('psAnoProx').onclick = function(){ ps.ano++; ps.resumo = null; carregarResumo(); };
+  $('psMeses').onclick = function(e){
+    var b = e.target.closest('[data-mes]'); if (!b) return;
+    ps.upMes = +b.getAttribute('data-mes'); ps.upArqs = [];
+    $('puTitulo').textContent = 'Anexar notas — ' + MESES[ps.upMes - 1].toUpperCase() + '/' + ps.ano;
+    $('puErro').textContent = ''; renderUp(); abrir('mPsicoUp');
+  };
+  $('puCamera').onclick = function(){ $('puInCamera').click(); };
+  $('puGaleria').onclick = function(){ $('puInGaleria').click(); };
+  $('puPdf').onclick = function(){ $('puInPdf').click(); };
+  function renderUp(){
+    $('puLista').innerHTML = ps.upArqs.map(function(a, i){
+      return '<div class="ps-up-item">' + (a.carregando ? '<div class="pdfi"><div class="spin" style="width:22px;height:22px;margin:0;border-width:3px"></div></div>' : a.mini ? '<img src="' + a.mini + '" alt="">' : '<div class="pdfi">' + PDF_ICO + '</div>') +
+        '<span>' + esc(a.nome) + '</span><button data-rm="' + i + '" aria-label="Remover">×</button></div>';
+    }).join('');
+    var prontos = ps.upArqs.filter(function(a){ return !a.carregando; }).length;
+    $('puOk').disabled = !prontos || prontos !== ps.upArqs.length;
+    $('puOk').textContent = prontos > 1 ? 'Enviar ' + prontos + ' arquivos' : 'Enviar';
+  }
+  $('puLista').onclick = function(e){ var i = e.target.getAttribute('data-rm'); if (i !== null) { ps.upArqs.splice(+i, 1); renderUp(); } };
+  function miniDeImagem(url, ok){
+    var img = new Image();
+    img.onload = function(){
+      var k = Math.min(1, 360 / img.width), cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      ok(cv.toDataURL('image/jpeg', 0.7));
+    };
+    img.onerror = function(){ ok(''); };
+    img.src = url;
+  }
+  function receberPsico(){
+    var fs = this.files ? Array.prototype.slice.call(this.files) : [];
+    this.value = '';
+    fs.forEach(function(f){
+      if (ps.upArqs.length >= 10) { $('puErro').textContent = 'Máximo de 10 arquivos por vez.'; return; }
+      var pdf = f.type === 'application/pdf';
+      if (!pdf && !/^image\//.test(f.type)) { $('puErro').textContent = f.name + ': formato não aceito.'; return; }
+      if (f.size > 20 * 1024 * 1024) { $('puErro').textContent = f.name + ': maior que 20 MB.'; return; }
+      var item = { nome: f.name || (pdf ? 'nota.pdf' : 'foto.jpg'), mime: pdf ? 'application/pdf' : 'image/jpeg', carregando: true };
+      ps.upArqs.push(item); renderUp();
+      if (pdf) {
+        var r = new FileReader();
+        r.onload = function(){
+          item.url = r.result;
+          renderizarPdf(item.url, 0.6, 1, function(img){
+            if (img) miniDeImagem(img, function(m){ item.mini = m; item.carregando = false; renderUp(); });
+            else { item.mini = ''; item.carregando = false; renderUp(); }
+          });
+        };
+        r.onerror = function(){ ps.upArqs.splice(ps.upArqs.indexOf(item), 1); renderUp(); $('puErro').textContent = 'Não foi possível ler ' + f.name; };
+        r.readAsDataURL(f);
+      } else {
+        reduzirImagem(f, 3200, function(url){ item.url = url; miniDeImagem(url, function(m){ item.mini = m; item.carregando = false; renderUp(); }); },
+          function(){ ps.upArqs.splice(ps.upArqs.indexOf(item), 1); renderUp(); $('puErro').textContent = 'Não foi possível abrir ' + f.name; });
+      }
+    });
+  }
+  $('puInCamera').onchange = receberPsico; $('puInGaleria').onchange = receberPsico; $('puInPdf').onchange = receberPsico;
+  $('puOk').onclick = function(){
+    var b = this, arqs = ps.upArqs.map(function(a){ return { nome:a.nome, mime:a.mime, b64:a.url.split(',')[1], mini:a.mini || '' }; });
+    b.disabled = true; b.textContent = 'Enviando…'; $('puErro').textContent = '';
+    psApi('apiPsicoAnexar', [ps.ano, ps.upMes, arqs], function(n){
+      fechar('mPsicoUp'); toast(n + (n === 1 ? ' nota anexada' : ' notas anexadas') + ' em ' + MESES[ps.upMes - 1].toLowerCase() + '/' + ps.ano);
+      carregarResumo();
+      if (+$('psBAno').value === ps.ano && +$('psBMes').value === ps.upMes) $('psBuscar').click();
+    }, function(msg){ renderUp(); $('puErro').textContent = msg; });
+  };
+
+  // ---- consultar ----
+  var psRes = [];
+  $('psBuscar').onclick = function(){
+    var ano = +$('psBAno').value, mes = +$('psBMes').value;
+    $('psRes').innerHTML = '<div class="carregando" style="padding:20px"><div class="spin"></div>Buscando…</div>';
+    psApi('apiPsicoListar', [ano, mes], function(l){
+      psRes = l || [];
+      var tit = MESES[mes - 1] + '/' + ano;
+      if (!psRes.length) { $('psRes').innerHTML = '<div class="vazio" style="padding:26px"><b>Nenhuma nota encontrada</b>' + esc(tit) + '</div>'; return; }
+      $('psRes').innerHTML = '<h4>' + psRes.length + (psRes.length === 1 ? ' nota encontrada' : ' notas encontradas') + ' — ' + esc(tit) + '</h4><div class="ps-grade">' +
+        psRes.map(function(n, i){
+          var dia = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(n.em || '');
+          return '<div class="ps-nota" data-nota="' + i + '"><div class="ps-mini">' + (n.mini ? '<img src="' + n.mini + '" alt="Nota">' : PDF_ICO) + '</div>' +
+            '<div class="ps-rod"><b>Anexada em ' + (dia ? dia[3] + '/' + dia[2] + '/' + dia[1] : '—') + '</b><br>' + (dia ? dia[4] + ':' + dia[5] + ' · ' : '') + (n.mime === 'application/pdf' ? 'PDF' : 'Foto') + '</div>' +
+            (psFarm() ? '<button class="ps-rm" data-psrm="' + i + '" aria-label="Remover nota" title="Remover nota">🗑</button>' : '') + '</div>';
+        }).join('') + '</div>';
+    }, function(msg){ $('psRes').innerHTML = ''; toast(msg, true); });
+  };
+  $('psRes').onclick = function(e){
+    var rm = e.target.closest('[data-psrm]');
+    if (rm) {
+      e.stopPropagation();
+      var n = psRes[+rm.getAttribute('data-psrm')];
+      confirmar('Remover esta nota?', 'A nota vai para a lixeira do Google Drive (pode ser recuperada por 30 dias).', 'Remover', true, function(){
+        psApi('apiPsicoRemover', [n.id], function(){ toast('Nota removida'); $('psBuscar').click(); if (psFarm()) carregarResumo(); });
+      });
+      return;
+    }
+    var c = e.target.closest('[data-nota]'); if (!c) return;
+    var nota = psRes[+c.getAttribute('data-nota')];
+    toast('Abrindo nota…');
+    psApi('apiPsicoArquivo', [nota.id], function(arq){
+      if (arq.mime === 'application/pdf') {
+        renderizarPdf(arq.url, 2.2, 8, function(img){
+          if (!img) { baixarImagem(arq.url, arq.nome); toast('Não deu para mostrar o PDF aqui; ele foi baixado.', true); return; }
+          abrirZoom(img, arq.nome, { baixarUrl: arq.url, permitirBaixar: true });
+        });
+      } else abrirZoom(arq.url, arq.nome, { permitirBaixar: true });
+    });
+  };
+
+  // ---- PDF -> imagem (pdf.js, carregado só quando precisa) ----
+  var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  function carregarPdfJs(ok){
+    if (window.pdfjsLib) { ok(window.pdfjsLib); return; }
+    var sc = document.createElement('script');
+    sc.src = PDFJS + 'pdf.min.js';
+    sc.onload = function(){ try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); } catch(e){ ok(null); } };
+    sc.onerror = function(){ ok(null); };
+    document.head.appendChild(sc);
+  }
+  // Renderiza até maxPag páginas, uma embaixo da outra, numa imagem só.
+  function renderizarPdf(dataUrl, escala, maxPag, ok){
+    carregarPdfJs(function(lib){
+      if (!lib) { ok(null); return; }
+      try {
+        var bin = atob(dataUrl.split(',')[1]), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        lib.getDocument({ data: bytes }).promise.then(function(pdf){
+          var n = Math.min(pdf.numPages, maxPag), telas = [], p = 1;
+          function prox(){
+            if (p > n) return juntar();
+            pdf.getPage(p).then(function(pg){
+              var vp = pg.getViewport({ scale: escala }), cv = document.createElement('canvas');
+              cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+              var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+              pg.render({ canvasContext: cx, viewport: vp }).promise.then(function(){ telas.push(cv); p++; prox(); }, function(){ ok(null); });
+            }, function(){ ok(null); });
+          }
+          function juntar(){
+            var W = 0, H = 0, gap = 16;
+            telas.forEach(function(c){ W = Math.max(W, c.width); H += c.height + gap; });
+            var out = document.createElement('canvas'); out.width = W; out.height = Math.max(1, H - gap);
+            var cx = out.getContext('2d'); cx.fillStyle = '#c9ced4'; cx.fillRect(0, 0, out.width, out.height);
+            var y = 0; telas.forEach(function(c){ cx.drawImage(c, (W - c.width) / 2, y); y += c.height + gap; });
+            ok(out.toDataURL('image/jpeg', 0.9));
+          }
+          prox();
+        }, function(){ ok(null); });
+      } catch(e){ ok(null); }
+    });
+  }
+
+  /* ---------------- Tudo que é digitado fica em CAIXA ALTA ---------------- */
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if (!t || !(t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (/^(password|date|time|file|range|checkbox|radio|number)$/.test(t.type) || t.classList.contains('sem-caixa') || t.id === 'busca') return;
+    var v = t.value, up = v.toUpperCase();
+    if (v === up) return;
+    var a = t.selectionStart, b = t.selectionEnd;
+    t.value = up;
+    try { t.setSelectionRange(a, b); } catch(_){}
+  }, true);
 
   /* ---------------- Atualização automática ---------------- */
   setInterval(function(){
@@ -1483,12 +2006,13 @@
       ];
       var fotos = {};
       var av = { bot:null, destinos:[] };
+      var psico = [];
       function chk(p){ if (String(p) !== PIN) throw new Error('PIN inválido.'); }
       function get(id){ for (var i = 0; i < db.length; i++) if (db[i].id === id) return db[i]; throw new Error('Registro não encontrado.'); }
       return {
         apiListar: function(data){ data = data || hoje; return { data:data, hoje:hoje, agora:agora(), itens:db.filter(function(r){ return r.data === data; }) }; },
         apiVerificarPin: function(p){ chk(p); return true; },
-        apiEntrar: function(s, perfil){ if (perfil === 'RPA') { if (s !== 'teste') throw new Error('Senha da RPA inválida.'); return 'RPA'; } chk(s); return 'FARM'; },
+        apiEntrar: function(s, perfil){ if (perfil === 'POSTO') { if (s !== 'posto') throw new Error('Senha do Posto inválida.'); return 'POSTO'; } if (perfil === 'RPA') { if (s !== 'teste') throw new Error('Senha da RPA inválida.'); return 'RPA'; } chk(s); return 'FARM'; },
         apiAnexarPrescricao: function(s, op, id, imgs, obs, pac){ if (s !== PIN && s !== 'teste') throw new Error('Senha inválida.'); var r = get(id); var l = []; try { l = JSON.parse(r.prescricoes || '[]'); } catch(e){}
           for (var i = 0; i < imgs.length; i++) { var fid = 'F' + new Date().getTime() + i; fotos[fid] = 'data:image/jpeg;base64,' + imgs[i]; l.push({ id:fid, em:agora(), por:op + (s === 'teste' ? ' (RPA)' : ''), obs:i === 0 ? (obs||'').trim() : '' }); }
           r.prescricoes = JSON.stringify(l); if (r.status === '0') { r.status = '1'; r.prescricaoEm = agora(); } if (!r.paciente && pac) r.paciente = pac.trim(); return r; },
@@ -1503,6 +2027,13 @@
         apiAvisosAdicionar: function(p, op, chatId, nome, tipo){ chk(p); av.destinos.push({ id:'T' + chatId, chatId:chatId, nome:nome, tipo:tipo }); return JSON.parse(JSON.stringify(av)); },
         apiAvisosRemover: function(p, id){ chk(p); av.destinos = av.destinos.filter(function(d){ return d.id !== id; }); return JSON.parse(JSON.stringify(av)); },
         apiAvisosTestar: function(p, id){ chk(p); return 'Prévia: nada é enviado de verdade.'; },
+        apiPsicoEntrar: function(s, setor){ if ((setor === 'FARM' && s === 'farm-teste') || (setor === 'CC' && s === 'cc-teste')) return setor; throw new Error('Senha incorreta para este setor.'); },
+        apiPsicoResumo: function(s, setor, ano){ var c = [0,0,0,0,0,0,0,0,0,0,0,0]; psico.forEach(function(n){ if (n.ano == ano) c[n.mes - 1]++; }); return c; },
+        apiPsicoListar: function(s, setor, ano, mes){ return psico.filter(function(n){ return n.ano == ano && n.mes == mes; }).map(function(n){ return { id:n.id, nome:n.nome, mime:n.mime, em:n.em, mini:n.mini }; }); },
+        apiPsicoAnexar: function(s, setor, ano, mes, arqs){ if (setor !== 'FARM') throw new Error('Só a Farmácia Central pode anexar notas.');
+          arqs.forEach(function(a, i){ psico.push({ id:'P' + new Date().getTime() + i, ano:ano, mes:mes, nome:a.nome, mime:a.mime, em:agora(), mini:a.mini, url:'data:' + a.mime + ';base64,' + a.b64 }); }); return arqs.length; },
+        apiPsicoArquivo: function(s, setor, id){ var n = psico.filter(function(x){ return x.id === id; })[0]; if (!n) throw new Error('Nota não encontrada.'); return { nome:n.nome, mime:n.mime, url:n.url }; },
+        apiPsicoRemover: function(s, setor, id){ if (setor !== 'FARM') throw new Error('Só a Farmácia Central pode remover notas.'); psico = psico.filter(function(x){ return x.id !== id; }); return true; },
         apiExcluirFoto: function(s, id, fid){ var r = get(id); var l = JSON.parse(r.prescricoes || '[]').filter(function(x){ return x.id !== fid; });
           r.prescricoes = l.length ? JSON.stringify(l) : ''; if (!l.length && r.status === '1') { r.status = '0'; r.prescricaoEm = ''; } return r; },
         apiGirarFoto: function(p, id, fid, g){ chk(p); var r = get(id); var l = JSON.parse(r.prescricoes || '[]'); for (var i = 0; i < l.length; i++) if (l[i].id === fid) l[i].rot = g; r.prescricoes = JSON.stringify(l); return r; },
@@ -1530,7 +2061,7 @@
           else if (s === 1) { r.prescricaoEm = ''; r.status = '0'; }
           return r; },
         apiEditar: function(p, op, id, d){ chk(p); var r = get(id); r.paciente = d.paciente.trim(); r.medico = d.medico.trim(); r.cirurgia = (d.cirurgia||'').trim(); r.procedimento = (d.procedimento||'').trim(); r.medicoAgenda = ''; r.quarto = (d.quarto||'').trim(); r.horario = d.horario||''; r.obs = (d.obs||'').trim(); if (d.data) r.data = d.data; return r; },
-        apiCancelar: function(p, op, id, c){ chk(p); var r = get(id); r.cancelado = c ? 'SIM' : ''; return r; }
+        apiCancelar: function(p, op, id, c){ if (p !== 'teste') chk(p); var r = get(id); r.cancelado = c ? 'SIM' : ''; return r; }
       };
     })();
   }
