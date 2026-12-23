@@ -191,6 +191,24 @@
   @media(min-width:600px){.fundo{align-items:center}}
   .modal{background:#fff;width:100%;max-width:460px;border-radius:16px 16px 0 0;padding:20px 18px 22px;max-height:92vh;overflow:auto;position:relative}
   .m-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:17px;line-height:1;z-index:3}
+  .m-olho{position:absolute;top:12px;right:56px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--primaria);background:#fff;color:var(--primaria);display:none;align-items:center;justify-content:center;z-index:3}
+  .m-olho.ativo{background:var(--primaria);color:#fff}
+  @media(min-width:900px) and (pointer:fine){.m-olho:not([style*="none"]){display:flex}}
+  .cir-janela{transition:max-width .2s}
+  .cp-painel{display:none}
+  .cir-janela.com-presc{max-width:1240px;width:96vw;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:0;padding:0;overflow:hidden;height:90vh;max-height:90vh}
+  .cir-janela.com-presc .cp-painel{display:flex;flex-direction:column;background:#111;border-radius:16px 0 0 16px;min-height:0}
+  .cir-janela.com-presc .cir-form{padding:20px 18px 22px;overflow:auto;position:relative}
+  .cir-form{position:relative}
+  .cp-barra{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#1d2733;color:#fff;flex-wrap:wrap}
+  .cp-barra > b{margin-right:auto;font-size:15px}
+  .cp-barra button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:7px 11px;font-weight:700;font-size:14px}
+  .cp-barra .ver-nav b{color:#fff}
+  .cp-area{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;min-height:0}
+  .cp-area.arrastando{cursor:grabbing}
+  .cp-area img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;max-height:none;-webkit-user-drag:none}
+  .cp-carregando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c9d1da;font-size:14px;pointer-events:none}
+  .cp-dica{color:#9aa5b1;font-size:12px;padding:6px 12px;background:#1d2733}
   .m-x:hover{background:#f2f4f7;color:var(--ink)}
   .modal > h3{padding-right:40px}
   .ver-modal{display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:94vh}
@@ -492,10 +510,21 @@
 </div></div>
 
 <!-- Modal: nova / editar cirurgia -->
-<div class="fundo fixo" id="mCir"><div class="modal">
+<div class="fundo fixo" id="mCir"><div class="modal cir-janela" id="cirJanela">
+  <div class="cp-painel" id="cpPainel">
+    <div class="cp-barra">
+      <b>Prescrição</b>
+      <span class="ver-nav" id="cpNav"><button id="cpAnt" aria-label="Foto anterior">◀</button><b id="cpPos"></b><button id="cpProx" aria-label="Próxima foto">▶</button></span>
+      <button id="cpMenos" aria-label="Afastar">－</button><button id="cpMais" aria-label="Aproximar">＋</button><button id="cpAjustar">Ajustar</button>
+    </div>
+    <div class="cp-area" id="cpArea"><img id="cpImg" alt="Prescrição anexada" draggable="false"><div class="cp-carregando" id="cpCarregando">Carregando foto…</div></div>
+    <div class="cp-dica">Roda do mouse ou duplo clique para ampliar · arraste para mover</div>
+  </div>
+  <div class="cir-form">
   <button class="m-x" data-fechar aria-label="Fechar">✕</button>
+  <button class="m-olho" id="cirOlho" style="display:none" title="Ver prescrição ao lado" aria-label="Ver prescrição ao lado"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <h3 id="cirTitulo">Nova cirurgia</h3>
-  <div class="sub">A paciente entra como <b>aguardando prescrição</b>.</div>
+  <div class="sub" id="cirSub">A paciente entra como <b>aguardando prescrição</b>.</div>
   <div id="fotoArea">
     <div class="foto-box">
       <p><b>Tem a foto da agenda?</b>Recorte a coluna dos cirurgiões e a IA sugere uma cirurgia por paciente.</p>
@@ -517,6 +546,7 @@
   <div class="campo"><label for="cObs">Observação</label><input id="cObs" maxlength="200" autocomplete="off"></div>
   <div class="m-erro" id="cErro"></div>
   <div class="m-acoes"><button class="b-sec" data-fechar>Cancelar</button><button class="b-pri" id="cOk">Salvar</button></div>
+</div>
 </div></div>
 
 <!-- Modal: recortar a foto -->
@@ -1023,6 +1053,8 @@
     editandoId = it ? it.id : null;
     $('cirTitulo').textContent = it ? 'Editar dados' : 'Nova cirurgia';
     $('fotoArea').style.display = it ? 'none' : '';
+    cpPreparar(it);
+    $('cirSub').style.display = it ? 'none' : '';
     $('cCir').value = it ? (it.cirurgia || '') : '';
     $('cPac').value = it ? it.paciente : '';
     $('cProc').value = it ? (it.procedimento || '') : '';
@@ -1474,50 +1506,31 @@
     }
   };
 
-  /* ---------------- Zoom de imagem (pinça, roda do mouse, toque duplo) ---------------- */
-  var Z = { s:1, x:0, y:0, fit:1, w:0, h:0, nome:null, ptrs:{}, pinch:null, pan:null, ultimoToque:0 };
-  function abrirZoom(url, nomeDownload, opc){
-    var img = $('zoomImg');
-    opc = opc || {};
-    Z.nome = nomeDownload; Z.baixarUrl = opc.baixarUrl || null;
-    $('zBaixar').style.display = (nomeDownload && (opc.permitirBaixar || podeBaixar())) ? '' : 'none';
-    $('zoom').className = 'zoom aberto';
-    img.onload = function(){ Z.w = img.naturalWidth; Z.h = img.naturalHeight; zAjustar(); };
-    img.src = url;
-    if (img.complete && img.naturalWidth) { Z.w = img.naturalWidth; Z.h = img.naturalHeight; zAjustar(); }
-  }
-  function fecharZoom(){ $('zoom').className = 'zoom'; Z.ptrs = {}; Z.pinch = Z.pan = null; }
-  function zAplicar(){ $('zoomImg').style.transform = 'translate(' + Z.x + 'px,' + Z.y + 'px) scale(' + Z.s + ')'; }
-  function zAjustar(){
-    var a = $('zArea'), W = a.clientWidth, H = a.clientHeight;
-    if (!Z.w || !W) return;
-    Z.fit = Math.min(W / Z.w, H / Z.h, 1);
-    Z.s = Z.fit; Z.x = (W - Z.w * Z.s) / 2; Z.y = (H - Z.h * Z.s) / 2; zAplicar();
-  }
-  // zoom mantendo fixo o ponto (px, py) da tela
-  function zEm(novo, px, py){
-    var max = Math.max(Z.fit * 12, 4); // até 4x os pixels reais da foto
-    novo = Math.max(Z.fit * 0.8, Math.min(max, novo));
-    Z.x = px - (px - Z.x) * (novo / Z.s); Z.y = py - (py - Z.y) * (novo / Z.s); Z.s = novo; zAplicar();
-  }
-  function zCentro(){ var a = $('zArea'); return [a.clientWidth / 2, a.clientHeight / 2]; }
-  $('zMais').onclick = function(){ var c = zCentro(); zEm(Z.s * 1.6, c[0], c[1]); };
-  $('zMenos').onclick = function(){ var c = zCentro(); zEm(Z.s / 1.6, c[0], c[1]); };
-  $('zAjustar').onclick = zAjustar;
-  $('zFechar').onclick = fecharZoom;
-  $('zBaixar').onclick = function(){ baixarImagem(Z.baixarUrl || $('zoomImg').src, Z.nome); };
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('zoom').className.indexOf('aberto') !== -1) fecharZoom(); });
-  window.addEventListener('resize', function(){ if ($('zoom').className.indexOf('aberto') !== -1) zAjustar(); });
-  (function(){
-    var area = $('zArea');
+  /* ---------------- Zoom de imagem (pinça, roda do mouse, toque duplo, arrastar) ---------------- */
+  // Cria um "visor com zoom" dentro de uma área (div) com uma <img>. Usado no zoom em tela cheia e no painel da prescrição.
+  function criarZoom(area, img, classeBase){
+    var Z = { s:1, x:0, y:0, fit:1, w:0, h:0, ptrs:{}, pinch:null, pan:null, ultimoToque:0 };
+    function aplicar(){ img.style.transform = 'translate(' + Z.x + 'px,' + Z.y + 'px) scale(' + Z.s + ')'; }
+    function ajustar(){
+      var W = area.clientWidth, H = area.clientHeight;
+      if (!Z.w || !W) return;
+      Z.fit = Math.min(W / Z.w, H / Z.h, 1);
+      Z.s = Z.fit; Z.x = (W - Z.w * Z.s) / 2; Z.y = (H - Z.h * Z.s) / 2; aplicar();
+    }
+    function em(novo, px, py){ // zoom mantendo fixo o ponto (px, py)
+      var max = Math.max(Z.fit * 12, 4);
+      novo = Math.max(Z.fit * 0.8, Math.min(max, novo));
+      Z.x = px - (px - Z.x) * (novo / Z.s); Z.y = py - (py - Z.y) * (novo / Z.s); Z.s = novo; aplicar();
+    }
+    function centro(){ return [area.clientWidth / 2, area.clientHeight / 2]; }
+    function carregar(url){
+      img.onload = function(){ Z.w = img.naturalWidth; Z.h = img.naturalHeight; ajustar(); };
+      img.src = url;
+      if (img.complete && img.naturalWidth) { Z.w = img.naturalWidth; Z.h = img.naturalHeight; ajustar(); }
+    }
     function pos(e){ var r = area.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-    area.addEventListener('wheel', function(e){
-      e.preventDefault(); var p = pos(e);
-      zEm(Z.s * (e.deltaY < 0 ? 1.18 : 1 / 1.18), p[0], p[1]);
-    }, { passive:false });
-    area.addEventListener('dblclick', function(e){
-      var p = pos(e); if (Z.s > Z.fit * 1.5) zAjustar(); else zEm(Z.fit * 3.5, p[0], p[1]);
-    });
+    area.addEventListener('wheel', function(e){ e.preventDefault(); var p = pos(e); em(Z.s * (e.deltaY < 0 ? 1.18 : 1 / 1.18), p[0], p[1]); }, { passive:false });
+    area.addEventListener('dblclick', function(e){ var p = pos(e); if (Z.s > Z.fit * 1.5) ajustar(); else em(Z.fit * 3.5, p[0], p[1]); });
     area.addEventListener('pointerdown', function(e){
       area.setPointerCapture(e.pointerId);
       Z.ptrs[e.pointerId] = pos(e);
@@ -1527,11 +1540,10 @@
         Z.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: Z.s }; Z.pan = null;
       } else if (ids.length === 1) {
         Z.pan = { px: Z.ptrs[ids[0]][0], py: Z.ptrs[ids[0]][1], x: Z.x, y: Z.y };
-        // toque duplo no celular
         var agora = Date.now();
-        if (e.pointerType === 'touch' && agora - Z.ultimoToque < 300) { var p = pos(e); if (Z.s > Z.fit * 1.5) zAjustar(); else zEm(Z.fit * 3.5, p[0], p[1]); Z.pan = null; }
+        if (e.pointerType === 'touch' && agora - Z.ultimoToque < 300) { var p = pos(e); if (Z.s > Z.fit * 1.5) ajustar(); else em(Z.fit * 3.5, p[0], p[1]); Z.pan = null; }
         Z.ultimoToque = agora;
-        area.className = 'zarea arrastando';
+        area.className = classeBase + ' arrastando';
       }
     });
     area.addEventListener('pointermove', function(e){
@@ -1540,22 +1552,80 @@
       var ids = Object.keys(Z.ptrs);
       if (ids.length === 2 && Z.pinch) {
         var a = Z.ptrs[ids[0]], b = Z.ptrs[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        zEm(Z.pinch.s * d / Z.pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        em(Z.pinch.s * d / Z.pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
       } else if (ids.length === 1 && Z.pan) {
         var p = Z.ptrs[ids[0]];
-        Z.x = Z.pan.x + p[0] - Z.pan.px; Z.y = Z.pan.y + p[1] - Z.pan.py; zAplicar();
+        Z.x = Z.pan.x + p[0] - Z.pan.px; Z.y = Z.pan.y + p[1] - Z.pan.py; aplicar();
       }
     });
     function solta(e){
       delete Z.ptrs[e.pointerId];
       var ids = Object.keys(Z.ptrs);
       Z.pinch = null;
-      if (ids.length === 1) Z.pan = { px: Z.ptrs[ids[0]][0], py: Z.ptrs[ids[0]][1], x: Z.x, y: Z.y }; else Z.pan = null;
-      if (!ids.length) area.className = 'zarea';
+      Z.pan = ids.length === 1 ? { px: Z.ptrs[ids[0]][0], py: Z.ptrs[ids[0]][1], x: Z.x, y: Z.y } : null;
+      if (!ids.length) area.className = classeBase;
     }
     area.addEventListener('pointerup', solta);
     area.addEventListener('pointercancel', solta);
-  })();
+    return {
+      carregar: carregar, ajustar: ajustar,
+      mais: function(){ var c = centro(); em(Z.s * 1.6, c[0], c[1]); },
+      menos: function(){ var c = centro(); em(Z.s / 1.6, c[0], c[1]); },
+      limpar: function(){ Z.ptrs = {}; Z.pinch = Z.pan = null; }
+    };
+  }
+
+  // Zoom em tela cheia
+  var ZT = criarZoom($('zArea'), $('zoomImg'), 'zarea'), zNome = null, zBaixarUrl = null;
+  function abrirZoom(url, nomeDownload, opc){
+    opc = opc || {};
+    zNome = nomeDownload; zBaixarUrl = opc.baixarUrl || null;
+    $('zBaixar').style.display = (nomeDownload && (opc.permitirBaixar || podeBaixar())) ? '' : 'none';
+    $('zoom').className = 'zoom aberto';
+    ZT.carregar(url);
+  }
+  function fecharZoom(){ $('zoom').className = 'zoom'; ZT.limpar(); }
+  $('zMais').onclick = ZT.mais;
+  $('zMenos').onclick = ZT.menos;
+  $('zAjustar').onclick = ZT.ajustar;
+  $('zFechar').onclick = fecharZoom;
+  $('zBaixar').onclick = function(){ baixarImagem(zBaixarUrl || $('zoomImg').src, zNome); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('zoom').className.indexOf('aberto') !== -1) fecharZoom(); });
+  window.addEventListener('resize', function(){ if ($('zoom').className.indexOf('aberto') !== -1) ZT.ajustar(); });
+
+  /* ---------------- Prescrição ao lado do formulário "Editar dados" (computador) ---------------- */
+  var ZC = criarZoom($('cpArea'), $('cpImg'), 'cp-area'), cp = { id:null, idx:0, aberto:false };
+  function cpLista(){ var it = achar(cp.id); return it ? listaPresc(it) : []; }
+  function cpPreparar(it){
+    cp.id = it ? it.id : null; cp.idx = 0;
+    var tem = !!(it && listaPresc(it).length);
+    $('cirOlho').style.display = tem ? '' : 'none';
+    cpMostrar(false);
+  }
+  function cpMostrar(abrirPainel){
+    cp.aberto = abrirPainel;
+    $('cirJanela').classList.toggle('com-presc', abrirPainel);
+    $('cirOlho').classList.toggle('ativo', abrirPainel);
+    $('cirOlho').title = abrirPainel ? 'Esconder prescrição' : 'Ver prescrição ao lado';
+    if (abrirPainel) { cp.idx = cpLista().length - 1; cpFoto(); }
+  }
+  function cpFoto(){
+    var l = cpLista(), f = l[cp.idx];
+    $('cpNav').style.display = l.length > 1 ? '' : 'none';
+    $('cpPos').textContent = 'Foto ' + (cp.idx + 1) + ' de ' + l.length;
+    if (!f) return;
+    var fid = f.id;
+    fotoRot[fid] = Number(f.rot) || 0;
+    $('cpCarregando').style.display = '';
+    function mostra(){ girarImagem(fotoOriginal[fid], fotoRot[fid] || 0, function(url){ if (cpLista()[cp.idx] && cpLista()[cp.idx].id === fid) { $('cpCarregando').style.display = 'none'; ZC.carregar(url); } }); }
+    if (fotoOriginal[fid]) mostra();
+    else api('apiFoto', [sessao.pin, fid], function(url){ fotoOriginal[fid] = url; mostra(); }, function(msg){ $('cpCarregando').textContent = msg; });
+  }
+  $('cirOlho').onclick = function(){ cpMostrar(!cp.aberto); };
+  $('cpAnt').onclick = function(){ var n = cpLista().length; cp.idx = (cp.idx - 1 + n) % n; cpFoto(); };
+  $('cpProx').onclick = function(){ var n = cpLista().length; cp.idx = (cp.idx + 1) % n; cpFoto(); };
+  $('cpMais').onclick = ZC.mais; $('cpMenos').onclick = ZC.menos; $('cpAjustar').onclick = ZC.ajustar;
+  window.addEventListener('resize', function(){ if (cp.aberto) ZC.ajustar(); });
 
   /* ---------------- Download da prescrição ---------------- */
   function nomeArquivo(id){
