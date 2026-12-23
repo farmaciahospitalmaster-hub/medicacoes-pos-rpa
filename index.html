@@ -170,6 +170,15 @@
   .w-ajuda{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0 0 12px}
   .w-ajuda summary{cursor:pointer;color:var(--primaria);font-weight:700;font-size:13px}
   .w-ajuda ol{margin:6px 0 0;padding-left:18px}
+  .entrada{max-width:640px;margin:30px auto;background:#fff;border-radius:16px;padding:26px 20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+  .entrada h2{margin:0 0 6px;font-size:24px;color:var(--primaria)}
+  .entrada p{margin:0 0 18px;color:var(--muted)}
+  .entrada-botoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  @media(max-width:520px){.entrada-botoes{grid-template-columns:1fr}}
+  .entrada-botoes button{border:2px solid var(--primaria);background:#eaf3f9;border-radius:14px;padding:20px 8px;color:var(--primaria)}
+  .entrada-botoes button:hover{background:#d8eaf5}
+  .entrada-botoes b{display:block;font-size:20px;font-weight:900;letter-spacing:.04em}
+  .entrada-botoes small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
   .vazio{text-align:center;color:var(--muted);padding:50px 20px;background:var(--card);border-radius:14px}
   .vazio b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
 
@@ -296,6 +305,12 @@
   .ps-meses button:hover{background:#fff1d6}
   .ps-meses button.atual{border-color:#9a5d0a}
   .ps-meses i{position:absolute;top:-8px;right:-6px;background:#9a5d0a;color:#fff;font-style:normal;font-size:11.5px;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+  .ps-mes-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .ps-mes-cab h3{flex:1;margin:0}
+  .ps-mes-cab .b-pri{border:0;border-radius:10px;padding:11px 16px;font-weight:800}
+  .ps-meses button.sel{background:#9a5d0a;color:#fff;border-color:#9a5d0a}
+  .ps-meses button.sel i{background:#fff;color:#6b4000}
+  .ps-ano button:disabled{opacity:.35}
   .ps-busca{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
   .ps-busca .campo{margin:0;min-width:120px}
   .ps-busca select{width:100%;border:1.5px solid #cfd6de;border-radius:10px;padding:11px 10px;font-size:16px;background:#fff}
@@ -370,6 +385,16 @@
 </header>
 
 <main class="wrap">
+  <div class="entrada" id="entrada" style="display:none">
+    <h2>Bem-vindo ao FARMA ACOMP</h2>
+    <p>Escolha o seu acesso para continuar.</p>
+    <div class="entrada-botoes">
+      <button data-entrar="FARM"><b>FARMÁCIA</b><small>Farmácia Central</small></button>
+      <button data-entrar="RPA"><b>RPA</b><small>Anexar prescrições</small></button>
+      <button data-entrar="POSTO"><b>POSTO</b><small>Postos de enfermagem</small></button>
+    </div>
+  </div>
+  <div id="conteudo">
   <div class="resumo" id="resumo"></div>
   <div class="status-linha"><span id="filtroTxt"></span><span id="atualizado">Carregando…</span></div>
   <div class="lista" id="lista"></div>
@@ -378,6 +403,7 @@
     <span><i style="background:var(--amarelo)"></i>Separação em andamento</span>
     <span><i style="background:var(--azul)"></i>Pronta p/ retirada ou entrega</span>
     <span><i style="background:var(--verde)"></i>Etapa concluída</span>
+  </div>
   </div>
 </main>
 
@@ -581,19 +607,13 @@
     </div>
     <div id="psApp" style="display:none">
       <div class="ps-card" id="psAnexarBox">
-        <h3>Anexar notas</h3>
-        <div class="sub">Toque no mês da nota para anexar. Pode enviar várias de uma vez: foto pela câmera, imagem da galeria ou PDF.</div>
+        <h3>Notas por mês</h3>
+        <div class="sub" id="psSubMeses"></div>
         <div class="ps-ano"><button id="psAnoAnt" aria-label="Ano anterior">‹</button><b id="psAno"></b><button id="psAnoProx" aria-label="Próximo ano">›</button></div>
         <div class="ps-meses" id="psMeses"></div>
       </div>
-      <div class="ps-card">
-        <h3>Consultar notas</h3>
-        <div class="sub">Escolha o ano e o mês e toque em Buscar.</div>
-        <div class="ps-busca">
-          <div class="campo"><label for="psBAno">Ano</label><select id="psBAno"></select></div>
-          <div class="campo" style="flex:1"><label for="psBMes">Mês</label><select id="psBMes"></select></div>
-          <button class="b-pri" id="psBuscar">BUSCAR</button>
-        </div>
+      <div class="ps-card" id="psMesBox" style="display:none">
+        <div class="ps-mes-cab"><h3 id="psMesTit"></h3><button class="b-pri" id="psMesAnexar">+ ANEXAR NOTAS</button></div>
         <div class="ps-res" id="psRes"></div>
       </div>
     </div>
@@ -718,10 +738,10 @@
 
   /* ---------------- Carregar dados ---------------- */
   function carregar(silencioso){
-    if (estado.carregando) return;
+    if (estado.carregando || !sessao) return;
     estado.carregando = true;
     if (!silencioso) $('atualizado').textContent = 'Atualizando…';
-    api('apiListar', [estado.data], function(res){
+    api('apiListar', [estado.data, sessao.pin], function(res){
       estado.carregando = false;
       estado.erro = false;
       estado.hoje = res.hoje;
@@ -732,6 +752,7 @@
     }, function(msg){
       estado.carregando = false;
       estado.erro = true;
+      if (/Senha inválida|PIN inválido/.test(msg)) { salvarSessao(null); estado.itens = []; render(); return; }
       renderAtualizado();
       if (!silencioso) toast('Não foi possível atualizar: ' + msg, true);
     });
@@ -773,6 +794,10 @@
   }
 
   function render(){
+    var logado = !!sessao;
+    $('entrada').style.display = logado ? 'none' : '';
+    $('conteudo').style.display = logado ? '' : 'none';
+    document.querySelector('.topo-l2').style.display = logado ? '' : 'none';
     // topo
     $('dataTxt').textContent = estado.data ? rotuloData(estado.data) : '—';
     $('dataInput').value = estado.data || '';
@@ -782,13 +807,14 @@
       ? '<span class="chip">' + (ehPosto() ? 'POSTO' : (ehRpa() ? 'RPA' : 'FARMÁCIA') + ' · ' + esc(sessao.nome)) + '</span>' +
         (ehFarm() ? '<button class="chip btn tel" id="btnWhats" title="Avisos no Telegram" aria-label="Avisos no Telegram"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>AVISOS</button>' : '') +
         '<button class="chip btn" id="btnSair">SAIR</button>' + BTN_PSICO
-      : '<span class="chip">MODO CONSULTA</span><button class="chip btn" id="btnEntrar">FARMÁCIA</button><button class="chip btn" id="btnRpa">RPA</button><button class="chip btn" id="btnPosto">POSTO</button>' + BTN_PSICO;
+      : '<button class="chip btn" id="btnEntrar">FARMÁCIA</button><button class="chip btn" id="btnRpa">RPA</button><button class="chip btn" id="btnPosto">POSTO</button>' + BTN_PSICO;
     var bs = $('btnSair'); if (bs) bs.onclick = sair;
     var be = $('btnEntrar'); if (be) be.onclick = function(){ abrirLogin('FARM'); };
     var br = $('btnRpa'); if (br) br.onclick = function(){ abrirLogin('RPA'); };
     var bp = $('btnPosto'); if (bp) bp.onclick = function(){ abrirLogin('POSTO'); };
     var bw = $('btnWhats'); if (bw) bw.onclick = abrirWhats;
     var bpsi = $('btnPsico'); if (bpsi) bpsi.onclick = abrirPsico;
+    if (!logado) return;
 
     // resumo
     var c = { todos:0, '0':0, '1':0, '2':0, '3':0 };
@@ -985,11 +1011,11 @@
       b.disabled = false;
       if (loginPerfil !== 'POSTO') { try { localStorage.setItem('medpos_nome', nome); } catch(e){} }
       salvarSessao({ nome:nome, pin:senha, perfil:perfil });
-      fechar('mLogin'); estado.menuAberto = null; render(); toast(perfil === 'RPA' ? 'Acesso RPA ativado' : perfil === 'POSTO' ? 'Acesso do Posto ativado' : 'Modo farmácia ativado');
+      fechar('mLogin'); estado.menuAberto = null; render(); carregar(); toast(perfil === 'RPA' ? 'Acesso RPA ativado' : perfil === 'POSTO' ? 'Acesso do Posto ativado' : 'Modo farmácia ativado');
     }, function(msg){ b.disabled = false; $('lgErro').textContent = msg; });
   };
   $('lgPin').onkeydown = function(e){ if (e.keyCode === 13) $('lgOk').click(); };
-  function sair(){ salvarSessao(null); estado.menuAberto = null; render(); toast('Modo consulta'); }
+  function sair(){ salvarSessao(null); estado.menuAberto = null; estado.itens = []; render(); toast('Você saiu'); }
 
   /* ---------------- Nova / editar cirurgia ---------------- */
   var editandoId = null;
@@ -1747,7 +1773,8 @@
   var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   var PDF_ICO = '<svg viewBox="0 0 48 60" width="56" height="70" aria-hidden="true"><path d="M4 2h28l12 12v42a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#d6213b" stroke-width="2.5"/><path d="M32 2v12h12" fill="none" stroke="#d6213b" stroke-width="2.5"/><rect x="6" y="32" width="36" height="14" rx="2" fill="#d6213b"/><text x="24" y="43" text-anchor="middle" font-family="Arial" font-weight="700" font-size="11" fill="#fff">PDF</text></svg>';
   var psSessao = (function(){ try { var x = JSON.parse(localStorage.getItem('medpos_psico') || 'null'); return x && x.senha ? x : null; } catch(e){ return null; } })();
-  var ps = { setorEscolhido:null, ano:new Date().getFullYear(), resumo:null, upMes:null, upArqs:[] };
+  var ANO_MIN = 2026;
+  var ps = { setorEscolhido:null, ano:Math.max(ANO_MIN, new Date().getFullYear()), resumo:null, mes:null, upMes:null, upArqs:[] };
   function psSalvar(x){ psSessao = x; try { if (x) localStorage.setItem('medpos_psico', JSON.stringify(x)); else localStorage.removeItem('medpos_psico'); } catch(e){} }
   function psFarm(){ return !!(psSessao && psSessao.setor === 'FARM'); }
   function psApi(fn, extra, ok, falha){ api(fn, [psSessao.senha, psSessao.setor].concat(extra || []), ok, function(msg){
@@ -1767,15 +1794,12 @@
     $('psSetorChip').style.display = logado ? '' : 'none';
     if (!logado) { $('psSenha').value = ''; $('psErro').textContent = ''; marcarSetor(ps.setorEscolhido); return; }
     $('psSetorChip').textContent = psFarm() ? 'FARMÁCIA CENTRAL' : 'CENTRO CIRÚRGICO';
-    $('psAnexarBox').style.display = psFarm() ? '' : 'none';
-    // filtros de busca
-    var hoje = new Date(), anos = '';
-    for (var a = hoje.getFullYear() + 1; a >= 2024; a--) anos += '<option' + (a === hoje.getFullYear() ? ' selected' : '') + '>' + a + '</option>';
-    if (!$('psBAno').options.length) {
-      $('psBAno').innerHTML = anos;
-      $('psBMes').innerHTML = MESES.map(function(m, i){ return '<option value="' + (i + 1) + '"' + (i === hoje.getMonth() ? ' selected' : '') + '>' + m.toUpperCase() + '</option>'; }).join('');
-    }
-    if (psFarm()) carregarResumo();
+    $('psSubMeses').textContent = psFarm()
+      ? 'Toque no mês para ver as notas e anexar novas (foto pela câmera, galeria ou PDF).'
+      : 'Toque no mês para ver as notas anexadas.';
+    $('psMesAnexar').style.display = psFarm() ? '' : 'none';
+    carregarResumo();
+    if (ps.mes) abrirMes(ps.mes);
   }
   function marcarSetor(st){
     ps.setorEscolhido = st;
@@ -1802,16 +1826,27 @@
   }
   function renderMeses(){
     var hoje = new Date();
+    $('psAnoAnt').disabled = ps.ano <= ANO_MIN;
     $('psMeses').innerHTML = MESES.map(function(m, i){
-      var n = ps.resumo ? ps.resumo[i] : 0;
-      return '<button data-mes="' + (i + 1) + '"' + (ps.ano === hoje.getFullYear() && i === hoje.getMonth() ? ' class="atual"' : '') + '>' + m.toUpperCase() + (n ? '<i>' + n + '</i>' : '') + '</button>';
+      var n = ps.resumo ? ps.resumo[i] : 0, cls = [];
+      if (ps.ano === hoje.getFullYear() && i === hoje.getMonth()) cls.push('atual');
+      if (ps.mes === i + 1) cls.push('sel');
+      return '<button data-mes="' + (i + 1) + '"' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + '>' + m.toUpperCase() + (n ? '<i>' + n + '</i>' : '') + '</button>';
     }).join('');
   }
-  $('psAnoAnt').onclick = function(){ ps.ano--; ps.resumo = null; carregarResumo(); };
-  $('psAnoProx').onclick = function(){ ps.ano++; ps.resumo = null; carregarResumo(); };
+  function trocarAno(d){
+    if (ps.ano + d < ANO_MIN) return;
+    ps.ano += d; ps.resumo = null; ps.mes = null; $('psMesBox').style.display = 'none'; carregarResumo();
+  }
+  $('psAnoAnt').onclick = function(){ trocarAno(-1); };
+  $('psAnoProx').onclick = function(){ trocarAno(1); };
   $('psMeses').onclick = function(e){
     var b = e.target.closest('[data-mes]'); if (!b) return;
-    ps.upMes = +b.getAttribute('data-mes'); ps.upArqs = [];
+    abrirMes(+b.getAttribute('data-mes'));
+    setTimeout(function(){ $('psMesBox').scrollIntoView({ behavior:'smooth', block:'start' }); }, 50);
+  };
+  $('psMesAnexar').onclick = function(){
+    ps.upMes = ps.mes; ps.upArqs = [];
     $('puTitulo').textContent = 'Anexar notas — ' + MESES[ps.upMes - 1].toUpperCase() + '/' + ps.ano;
     $('puErro').textContent = ''; renderUp(); abrir('mPsicoUp');
   };
@@ -1873,20 +1908,23 @@
     psApi('apiPsicoAnexar', [ps.ano, ps.upMes, arqs], function(n){
       fechar('mPsicoUp'); toast(n + (n === 1 ? ' nota anexada' : ' notas anexadas') + ' em ' + MESES[ps.upMes - 1].toLowerCase() + '/' + ps.ano);
       carregarResumo();
-      if (+$('psBAno').value === ps.ano && +$('psBMes').value === ps.upMes) $('psBuscar').click();
+      if (ps.mes === ps.upMes) abrirMes(ps.mes);
     }, function(msg){ renderUp(); $('puErro').textContent = msg; });
   };
 
-  // ---- consultar ----
+  // ---- notas do mês ----
   var psRes = [];
-  $('psBuscar').onclick = function(){
-    var ano = +$('psBAno').value, mes = +$('psBMes').value;
-    $('psRes').innerHTML = '<div class="carregando" style="padding:20px"><div class="spin"></div>Buscando…</div>';
+  function abrirMes(mes){
+    ps.mes = mes; renderMeses();
+    var ano = ps.ano, tit = MESES[mes - 1] + '/' + ano;
+    $('psMesBox').style.display = '';
+    $('psMesTit').textContent = tit.toUpperCase();
+    $('psRes').innerHTML = '<div class="carregando" style="padding:20px"><div class="spin"></div>Carregando…</div>';
     psApi('apiPsicoListar', [ano, mes], function(l){
+      if (ps.mes !== mes || ps.ano !== ano) return;
       psRes = l || [];
-      var tit = MESES[mes - 1] + '/' + ano;
-      if (!psRes.length) { $('psRes').innerHTML = '<div class="vazio" style="padding:26px"><b>Nenhuma nota encontrada</b>' + esc(tit) + '</div>'; return; }
-      $('psRes').innerHTML = '<h4>' + psRes.length + (psRes.length === 1 ? ' nota encontrada' : ' notas encontradas') + ' — ' + esc(tit) + '</h4><div class="ps-grade">' +
+      if (!psRes.length) { $('psRes').innerHTML = '<div class="vazio" style="padding:26px"><b>Nenhuma nota anexada neste mês</b>' + (psFarm() ? 'Use “+ ANEXAR NOTAS” para adicionar.' : '') + '</div>'; return; }
+      $('psRes').innerHTML = '<h4>' + psRes.length + (psRes.length === 1 ? ' nota' : ' notas') + '</h4><div class="ps-grade">' +
         psRes.map(function(n, i){
           var dia = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(n.em || '');
           return '<div class="ps-nota" data-nota="' + i + '"><div class="ps-mini">' + (n.mini ? '<img src="' + n.mini + '" alt="Nota">' : PDF_ICO) + '</div>' +
@@ -1894,14 +1932,14 @@
             (psFarm() ? '<button class="ps-rm" data-psrm="' + i + '" aria-label="Remover nota" title="Remover nota">🗑</button>' : '') + '</div>';
         }).join('') + '</div>';
     }, function(msg){ $('psRes').innerHTML = ''; toast(msg, true); });
-  };
+  }
   $('psRes').onclick = function(e){
     var rm = e.target.closest('[data-psrm]');
     if (rm) {
       e.stopPropagation();
       var n = psRes[+rm.getAttribute('data-psrm')];
       confirmar('Remover esta nota?', 'A nota vai para a lixeira do Google Drive (pode ser recuperada por 30 dias).', 'Remover', true, function(){
-        psApi('apiPsicoRemover', [n.id], function(){ toast('Nota removida'); $('psBuscar').click(); if (psFarm()) carregarResumo(); });
+        psApi('apiPsicoRemover', [n.id], function(){ toast('Nota removida'); carregarResumo(); if (ps.mes) abrirMes(ps.mes); });
       });
       return;
     }
@@ -1960,6 +1998,10 @@
     });
   }
 
+  Array.prototype.forEach.call(document.querySelectorAll('[data-entrar]'), function(b){
+    b.onclick = function(){ abrirLogin(b.getAttribute('data-entrar')); };
+  });
+
   /* ---------------- Tudo que é digitado fica em CAIXA ALTA ---------------- */
   document.addEventListener('input', function(e){
     var t = e.target;
@@ -2010,7 +2052,7 @@
       function chk(p){ if (String(p) !== PIN) throw new Error('PIN inválido.'); }
       function get(id){ for (var i = 0; i < db.length; i++) if (db[i].id === id) return db[i]; throw new Error('Registro não encontrado.'); }
       return {
-        apiListar: function(data){ data = data || hoje; return { data:data, hoje:hoje, agora:agora(), itens:db.filter(function(r){ return r.data === data; }) }; },
+        apiListar: function(data, senha){ if (['1234','teste','posto'].indexOf(senha) === -1) throw new Error('Senha inválida.'); data = data || hoje; return { data:data, hoje:hoje, agora:agora(), itens:db.filter(function(r){ return r.data === data; }) }; },
         apiVerificarPin: function(p){ chk(p); return true; },
         apiEntrar: function(s, perfil){ if (perfil === 'POSTO') { if (s !== 'posto') throw new Error('Senha do Posto inválida.'); return 'POSTO'; } if (perfil === 'RPA') { if (s !== 'teste') throw new Error('Senha da RPA inválida.'); return 'RPA'; } chk(s); return 'FARM'; },
         apiAnexarPrescricao: function(s, op, id, imgs, obs, pac){ if (s !== PIN && s !== 'teste') throw new Error('Senha inválida.'); var r = get(id); var l = []; try { l = JSON.parse(r.prescricoes || '[]'); } catch(e){}
@@ -2066,6 +2108,7 @@
     })();
   }
 
+  render();
   carregar();
 })();
 </script>
